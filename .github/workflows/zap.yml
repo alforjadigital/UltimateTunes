@@ -2,11 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # ZAP baseline scan (PLAN T22) of the compose test stack (fake YouTube, nothing persistent).
-# Manual only: GitHub Actions are disabled for now (SPEC section 11) and the same scan runs
-# locally with tools/zap-baseline.sh, which this job just calls.
+# On pull requests that touch the server, and once a week. The same scan runs locally with
+# tools/zap-baseline.sh, which this job just calls.
 name: ZAP baseline
 
 on:
+  pull_request:
+    paths: ["server/**", "contracts/**", "deploy/**", "tools/zap*", ".github/workflows/zap.yml"]
+  schedule:
+    - cron: "37 4 * * 5"
   workflow_dispatch:
 
 permissions:
