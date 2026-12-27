@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
@@ -123,6 +124,8 @@ class FeaturesTest {
     private fun openAlbum() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("lanterns")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
         val album = "Harbour Lights, The Paper Lanterns"
         waitFor(hasContentDescription(album))
         compose.onNodeWithContentDescription(album).performClick()

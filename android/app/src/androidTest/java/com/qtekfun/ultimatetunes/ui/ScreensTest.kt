@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
@@ -149,6 +150,8 @@ class ScreensTest {
     fun searchOpensAnAlbumWhoseSongsPlay() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("lanterns")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
 
         val album = "Harbour Lights, The Paper Lanterns"
         waitFor(hasContentDescription(album))
@@ -176,6 +179,8 @@ class ScreensTest {
     fun anExternalAlbumFromSearchSaysItIsNotInTheLibrary() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("dusk")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
         val external = "Lanterns at Dusk, The Paper Lanterns, " + text(R.string.not_in_library)
         waitFor(hasContentDescription(external))
 
