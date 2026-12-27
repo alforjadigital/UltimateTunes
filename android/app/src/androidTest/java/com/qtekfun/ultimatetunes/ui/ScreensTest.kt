@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -22,6 +23,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
+import com.qtekfun.ultimatetunes.ui.album.ALBUM_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.charts.CHARTS_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.connect.CONNECT_API_KEY_TAG
 import com.qtekfun.ultimatetunes.ui.connect.CONNECT_BUTTON_TAG
@@ -160,9 +162,11 @@ class ScreensTest {
 
         assertTitle("Harbour Lights")
         waitFor(hasTestTag(PLAY_BUTTON_TAG))
+        // To the footer (header, two songs, footer): the bottom bar may cover the last song.
+        compose.onNodeWithTag(ALBUM_LIST_TAG).performScrollToIndex(3)
         compose.onNodeWithContentDescription(
             text(R.string.track_description, "Tidewater", "The Paper Lanterns")
-        ).performScrollTo().performClick()
+        ).performClick()
 
         waitFor(hasTestTag(MINI_PLAYER_TAG))
         waitFor(hasText("Tidewater"))
