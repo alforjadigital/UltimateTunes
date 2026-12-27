@@ -50,8 +50,8 @@ jobs:
           fi
           files=$(git diff --no-renames --name-only "$BASE...$HEAD")
           printf '%s\n' "$files"
-          # Shared files (workflows, tools, VERSION, .claude) run both sides.
-          shared='^(\.github/|VERSION$|tools/|\.claude/|\.gitleaks)'
+          # Shared files (workflows, tools, VERSION) run both sides.
+          shared='^(\.github/|VERSION$|tools/|\.gitleaks)'
           if grep -qE "^(server/|contracts/|\.dockerignore$)|$shared" <<<"$files"; then s=true; else s=false; fi
           if grep -qE "^(android/|contracts/openapi/)|$shared" <<<"$files"; then a=true; else a=false; fi
           # The iPod helper reads VERSION and shares nothing else with the server.
