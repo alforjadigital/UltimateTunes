@@ -3,7 +3,6 @@
 
 package com.qtekfun.ultimatetunes.export
 
-import android.Manifest
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.Bundle
@@ -75,7 +74,7 @@ class SafExportTest {
     private fun exporter() = Exporter(source, DocumentTreeTarget(SafDocumentTree(resolver, tree)))
 
     private fun call(method: String, arg: String? = null, extras: Bundle? = null) {
-        resolver.call(TestDocumentsProvider.AUTHORITY, method, arg, extras)
+        resolver.call(Uri.parse("content://${TestDocumentsControl.AUTHORITY}"), method, arg, extras)
     }
 
     private fun song(id: String, title: String, number: Int, disc: Int? = null) = PlayableTrack(
@@ -108,8 +107,8 @@ class SafExportTest {
     }
 
     /**
-     * The tree grant, as the system folder picker gives it: reaching the provider takes the
-     * shell's MANAGE_DOCUMENTS for a moment, then the app holds only the URI grant.
+     * One entry of [listing], read as the app reads it: with only the URI grant that the system
+     * folder picker would give it.
      */
     private fun entriesOf(id: String, path: String, folder: Boolean): Map<String, ByteArray> {
         if (folder) return listing(id, "$path/")
@@ -118,20 +117,9 @@ class SafExportTest {
     }
 
     @Before
-    fun grant() = asShell {
+    fun grant() {
         call(TestDocumentsProvider.RESET)
         call(TestDocumentsProvider.GRANT)
-    }
-
-    /** Test setup only: the provider's own calls need MANAGE_DOCUMENTS, which the shell has. */
-    private fun asShell(block: () -> Unit) {
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        automation.adoptShellPermissionIdentity(Manifest.permission.MANAGE_DOCUMENTS)
-        try {
-            block()
-        } finally {
-            automation.dropShellPermissionIdentity()
-        }
     }
 
     @Test
@@ -159,20 +147,18 @@ class SafExportTest {
 
     @Test
     fun filesAlreadyInTheFolderAreNeverTouched() {
-        asShell {
-            val other = Bundle().apply { putInt(TestDocumentsProvider.SIZE, 12) }
-            call(
-                TestDocumentsProvider.PUT,
-                "The Paper Lanterns/Harbour Lights/01 - Taken.opus",
-                other
-            )
-            val same = Bundle().apply { putInt(TestDocumentsProvider.SIZE, opus.size) }
-            call(
-                TestDocumentsProvider.PUT,
-                "The Paper Lanterns/Harbour Lights/02 - Earlier.opus",
-                same
-            )
-        }
+        val other = Bundle().apply { putInt(TestDocumentsProvider.SIZE, 12) }
+        call(
+            TestDocumentsProvider.PUT,
+            "The Paper Lanterns/Harbour Lights/01 - Taken.opus",
+            other
+        )
+        val same = Bundle().apply { putInt(TestDocumentsProvider.SIZE, opus.size) }
+        call(
+            TestDocumentsProvider.PUT,
+            "The Paper Lanterns/Harbour Lights/02 - Earlier.opus",
+            same
+        )
 
         val report = exporter().export(
             listOf(song("lib-1", "Taken", 1), song("lib-2", "Earlier", 2))

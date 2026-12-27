@@ -14,15 +14,16 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
@@ -33,6 +34,7 @@ import com.qtekfun.ultimatetunes.ui.actions.COLLECTION_OFFLINE_TAG
 import com.qtekfun.ultimatetunes.ui.actions.PLAYLIST_PICKER_TAG
 import com.qtekfun.ultimatetunes.ui.actions.TRACK_MENU_TAG
 import com.qtekfun.ultimatetunes.ui.actions.TrackMenuItem
+import com.qtekfun.ultimatetunes.ui.album.ALBUM_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.album.ALBUM_MENU_TAG
 import com.qtekfun.ultimatetunes.ui.designsystem.TITLE_TAG
 import com.qtekfun.ultimatetunes.ui.navigation.APP_SNACKBAR_TAG
@@ -122,16 +124,23 @@ class FeaturesTest {
     private fun openAlbum() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("lanterns")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
         val album = "Harbour Lights, The Paper Lanterns"
         waitFor(hasContentDescription(album))
         compose.onNodeWithContentDescription(album).performClick()
         waitFor(hasTestTag(TITLE_TAG) and hasText("Harbour Lights"))
         waitFor(hasContentDescription(tidewater))
+        // The list goes on under the bottom bar, which on a small screen covers the last song.
+        compose.onNodeWithTag(ALBUM_LIST_TAG).performScrollToIndex(ALBUM_FOOTER)
     }
 
     private fun longPressTidewater() {
-        compose.onNodeWithContentDescription(tidewater).performTouchInput { longClick() }
+        // The finger stays down until the menu opens, however slow the device is.
+        val song = compose.onNodeWithContentDescription(tidewater)
+        song.performTouchInput { down(center) }
         waitFor(hasTestTag(TRACK_MENU_TAG))
+        song.performTouchInput { up() }
     }
 
     @Test
@@ -231,5 +240,8 @@ class FeaturesTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+
+        /** Of the fake album: its header, two songs and the footer. */
+        const val ALBUM_FOOTER = 3
     }
 }

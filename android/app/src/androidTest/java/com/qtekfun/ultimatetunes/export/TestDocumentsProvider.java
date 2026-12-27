@@ -23,7 +23,7 @@ import java.util.Arrays;
 /**
  * A documents provider over a folder of the test package ({@code files/documents}), for the
  * export's SAF tests. Like the system's, it never overwrites: a taken name gets " (1)". Its extra
- * calls: {@link #GRANT} gives the caller the tree, {@link #RESET} empties the folder,
+ * calls (through {@link TestDocumentsControl}): {@link #GRANT} gives a package the tree, {@link #RESET} empties the folder,
  * {@link #PUT} adds a file of a given size.
  *
  * <p>Java on purpose: it runs in the test APK's own process, which has no Kotlin runtime.
@@ -78,7 +78,7 @@ public class TestDocumentsProvider extends DocumentsProvider {
             case GRANT:
                 Uri tree = DocumentsContract.buildTreeDocumentUri(AUTHORITY, ROOT);
                 getContext().grantUriPermission(
-                        getCallingPackage(),
+                        arg,
                         tree,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION
                                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION

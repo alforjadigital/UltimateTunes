@@ -14,13 +14,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
+import com.qtekfun.ultimatetunes.ui.album.ALBUM_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.charts.CHARTS_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.connect.CONNECT_API_KEY_TAG
 import com.qtekfun.ultimatetunes.ui.connect.CONNECT_BUTTON_TAG
@@ -47,6 +51,7 @@ import com.qtekfun.ultimatetunes.ui.player.LYRICS_BUTTON_TAG
 import com.qtekfun.ultimatetunes.ui.player.MINI_PLAYER_TAG
 import com.qtekfun.ultimatetunes.ui.playlists.PLAYLIST_MENU_TAG
 import com.qtekfun.ultimatetunes.ui.search.SEARCH_FIELD_TAG
+import com.qtekfun.ultimatetunes.ui.search.SEARCH_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.settings.SETTINGS_DISCONNECT_TAG
 import com.qtekfun.ultimatetunes.ui.settings.SETTINGS_LIST_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -146,6 +151,8 @@ class ScreensTest {
     fun searchOpensAnAlbumWhoseSongsPlay() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("lanterns")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
 
         val album = "Harbour Lights, The Paper Lanterns"
         waitFor(hasContentDescription(album))
@@ -159,6 +166,8 @@ class ScreensTest {
 
         assertTitle("Harbour Lights")
         waitFor(hasTestTag(PLAY_BUTTON_TAG))
+        // To the footer (header, two songs, footer): the bottom bar may cover the last song.
+        compose.onNodeWithTag(ALBUM_LIST_TAG).performScrollToIndex(3)
         compose.onNodeWithContentDescription(
             text(R.string.track_description, "Tidewater", "The Paper Lanterns")
         ).performClick()
@@ -171,14 +180,20 @@ class ScreensTest {
     fun anExternalAlbumFromSearchSaysItIsNotInTheLibrary() {
         compose.onNodeWithTag(Tab.SEARCH.testTag).performClick()
         compose.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("dusk")
+        // The results move while the keyboard slides in, and a tap could miss them.
+        closeSoftKeyboard()
         val external = "Lanterns at Dusk, The Paper Lanterns, " + text(R.string.not_in_library)
         waitFor(hasContentDescription(external))
 
+        // To the albums (field, kinds, artists, one artist, albums), clear of the bottom bar.
+        compose.onNodeWithTag(SEARCH_LIST_TAG).performScrollToIndex(4)
         compose.onNodeWithContentDescription(external).performClick()
 
         assertTitle("Lanterns at Dusk")
         waitFor(hasText(text(R.string.album_external)))
         compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        waitFor(hasTestTag(SEARCH_LIST_TAG))
+        compose.onNodeWithTag(SEARCH_LIST_TAG).performScrollToIndex(0)
         waitFor(hasTestTag(SEARCH_FIELD_TAG))
     }
 
@@ -261,9 +276,11 @@ class ScreensTest {
 
         // Connect again by hand, then disconnect: the form must not keep what was typed.
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
-        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performClick()
-        compose.onNodeWithTag(CONNECT_API_KEY_TAG).performTextInput(FakeTunesApi.API_KEY)
-        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performClick()
+        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(
+            CONNECT_API_KEY_TAG
+        ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
+        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
         assertTitle(text(R.string.tab_home))
         openSettings()
         disconnect()

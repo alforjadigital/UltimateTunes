@@ -18,5 +18,10 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+        <!-- Resets the folder and gives the app its grant; see the class. -->
+        <provider
+            android:name="com.qtekfun.ultimatetunes.export.TestDocumentsControl"
+            android:authorities="com.qtekfun.ultimatetunes.test.control"
+            android:exported="true" />
     </application>
 </manifest>
