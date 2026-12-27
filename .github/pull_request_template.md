@@ -16,7 +16,7 @@ The PR title must be a Conventional Commit (feat: …, fix: …): it becomes the
 
 ## Checklist
 - [ ] Gates green locally (`make -C server check` and/or `./gradlew check`)
-- [ ] Only paths of this task (`.claude/ownership.json`); no contract change without a `contracts/*` PR
+- [ ] Only paths of this task; no contract change without a `contracts/*` PR
 - [ ] New logic has tests that can fail for a real reason; 100 % areas still at 100 %; no network in tests
 - [ ] Security: auth on new routes, no secrets in logs, inputs validated, subprocesses as argument lists
 - [ ] Portable SQL in new migrations (SQLite and PostgreSQL); no state outside the interfaces (k8s-ready)

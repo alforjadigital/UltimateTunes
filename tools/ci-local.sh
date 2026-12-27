@@ -65,7 +65,7 @@ elif [[ $# -gt 0 ]]; then
   groups=("$@")
 else
   changed=$(git diff --no-renames --name-only "$base"...HEAD)
-  shared='^(\.github/|VERSION$|tools/|\.claude/|\.gitleaks)'
+  shared='^(\.github/|VERSION$|tools/|\.gitleaks)'
   if grep -qE "^(server/|contracts/|\.dockerignore$)|$shared" <<<"$changed"; then
     groups+=(server contracts docker)
   fi
