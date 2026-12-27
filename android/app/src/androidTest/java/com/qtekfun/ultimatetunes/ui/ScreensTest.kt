@@ -51,6 +51,7 @@ import com.qtekfun.ultimatetunes.ui.player.LYRICS_BUTTON_TAG
 import com.qtekfun.ultimatetunes.ui.player.MINI_PLAYER_TAG
 import com.qtekfun.ultimatetunes.ui.playlists.PLAYLIST_MENU_TAG
 import com.qtekfun.ultimatetunes.ui.search.SEARCH_FIELD_TAG
+import com.qtekfun.ultimatetunes.ui.search.SEARCH_LIST_TAG
 import com.qtekfun.ultimatetunes.ui.settings.SETTINGS_DISCONNECT_TAG
 import com.qtekfun.ultimatetunes.ui.settings.SETTINGS_LIST_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -184,11 +185,15 @@ class ScreensTest {
         val external = "Lanterns at Dusk, The Paper Lanterns, " + text(R.string.not_in_library)
         waitFor(hasContentDescription(external))
 
+        // To the albums (field, kinds, artists, one artist, albums), clear of the bottom bar.
+        compose.onNodeWithTag(SEARCH_LIST_TAG).performScrollToIndex(4)
         compose.onNodeWithContentDescription(external).performClick()
 
         assertTitle("Lanterns at Dusk")
         waitFor(hasText(text(R.string.album_external)))
         compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        waitFor(hasTestTag(SEARCH_LIST_TAG))
+        compose.onNodeWithTag(SEARCH_LIST_TAG).performScrollToIndex(0)
         waitFor(hasTestTag(SEARCH_FIELD_TAG))
     }
 
