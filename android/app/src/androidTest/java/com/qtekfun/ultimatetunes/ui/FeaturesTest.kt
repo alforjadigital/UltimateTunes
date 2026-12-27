@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.content.ContextCompat
@@ -130,7 +131,8 @@ class FeaturesTest {
     }
 
     private fun longPressTidewater() {
-        compose.onNodeWithContentDescription(tidewater).performTouchInput { longClick() }
+        compose.onNodeWithContentDescription(tidewater).performScrollTo()
+            .performTouchInput { longClick() }
         waitFor(hasTestTag(TRACK_MENU_TAG))
     }
 
@@ -191,7 +193,7 @@ class FeaturesTest {
     fun theFullPlayerOffersTheSongMenuAndARadio() {
         launch()
         openAlbum()
-        compose.onNodeWithContentDescription(tidewater).performClick()
+        compose.onNodeWithContentDescription(tidewater).performScrollTo().performClick()
         waitFor(hasTestTag(MINI_PLAYER_TAG))
         compose.onNodeWithTag(MINI_PLAYER_TAG).performClick()
         waitFor(hasTestTag(FULL_PLAYER_TAG))

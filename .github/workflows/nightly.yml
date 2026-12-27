@@ -43,9 +43,9 @@ jobs:
 
       # Same command as by hand on the server: yt-dlp is installed from the image's verified
       # seed into /opt/ytdlp, the track goes to /staging and is deleted. One JSON report per
-      # side on stdout; the exit code is 1 when any check failed.
+      # side on stdout; the exit code is 1 when any check failed. The mounts belong to the image's user.
       - name: Canary
-        run: docker run --rm --read-only --tmpfs /tmp --tmpfs /staging --tmpfs /opt/ytdlp ultimatetunes-server:canary canary
+        run: docker run --rm --read-only --tmpfs /tmp --tmpfs /staging:uid=10001,gid=10001,mode=0700 --tmpfs /opt/ytdlp:uid=10001,gid=10001,mode=0700 ultimatetunes-server:canary canary
 
   audit:
     if: github.event_name != 'pull_request'

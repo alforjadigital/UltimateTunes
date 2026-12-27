@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -91,9 +92,11 @@ class NavigationTest {
         waitFor(hasTestTag(CONNECT_SERVER_URL_TAG))
 
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
-        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performClick()
-        compose.onNodeWithTag(CONNECT_API_KEY_TAG).performTextInput(FakeTunesApi.API_KEY)
-        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performClick()
+        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(
+            CONNECT_API_KEY_TAG
+        ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
+        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
 
         assertTitle(R.string.tab_home)
         waitFor(hasTestTag(HOME_FAVOURITES_TAG))
@@ -106,12 +109,14 @@ class NavigationTest {
         waitFor(hasTestTag(CONNECT_SERVER_URL_TAG))
 
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
-        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performClick()
-        compose.onNodeWithTag(CONNECT_API_KEY_TAG).performTextInput("utk_" + "Z".repeat(43))
-        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performClick()
+        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(
+            CONNECT_API_KEY_TAG
+        ).performScrollTo().performTextInput("utk_" + "Z".repeat(43))
+        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
 
         waitFor(hasText(text(R.string.connect_error_key_refused)))
-        compose.onNodeWithTag(CONNECT_BUTTON_TAG).assertIsDisplayed()
+        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().assertIsDisplayed()
     }
 
     @Test

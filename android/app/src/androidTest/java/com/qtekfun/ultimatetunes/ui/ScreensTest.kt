@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -161,7 +162,7 @@ class ScreensTest {
         waitFor(hasTestTag(PLAY_BUTTON_TAG))
         compose.onNodeWithContentDescription(
             text(R.string.track_description, "Tidewater", "The Paper Lanterns")
-        ).performClick()
+        ).performScrollTo().performClick()
 
         waitFor(hasTestTag(MINI_PLAYER_TAG))
         waitFor(hasText("Tidewater"))
@@ -261,9 +262,11 @@ class ScreensTest {
 
         // Connect again by hand, then disconnect: the form must not keep what was typed.
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
-        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performClick()
-        compose.onNodeWithTag(CONNECT_API_KEY_TAG).performTextInput(FakeTunesApi.API_KEY)
-        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performClick()
+        compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(
+            CONNECT_API_KEY_TAG
+        ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
+        compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
         assertTitle(text(R.string.tab_home))
         openSettings()
         disconnect()
