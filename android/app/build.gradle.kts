@@ -166,6 +166,12 @@ configurations.configureEach {
 }
 
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("other libraries ask for one with a known vulnerability (GHSA-xxph-c9ww-hj94)")
+        }
+    }
+
     implementation(project(":core:api"))
     implementation(project(":core:library"))
     implementation(project(":core:player"))

@@ -394,7 +394,7 @@ Reports in `docs/spikes/`. Where two reports disagreed, the text below is the de
 - The api re-hashes the staging file on `registerTrack` and refuses a mismatch.
 - Per-user external-search bucket: `UT_SEARCH_USER_RATE_PER_S` 0.2, `UT_SEARCH_USER_BURST` 20; past it the answer is library-only. Api housekeeping every `UT_HOUSEKEEPING_INTERVAL_S` (600) purges expired cache entries and idle rate-limit buckets and trims the cache to `UT_CACHE_MAX_ENTRIES` (200,000) / `UT_CACHE_MAX_BYTES` (256 MiB), oldest first.
 - Api-wide body cap `UT_MAX_BODY_BYTES` (4 MiB, problem+json 413); `nosniff` on every answer. `httpx`/`httpcore` log at WARNING or above (outbound URLs can carry secrets).
-- ZAP baseline (`tools/zap-baseline.sh`, image pinned by digest; manual `zap.yml`) against the test stack: 0 FAIL, 0 WARN; ignored rules only with a written reason.
+- ZAP baseline (`tools/zap-baseline.sh`, image pinned by digest; `zap.yml`, on pull requests that touch the server and weekly) against the test stack: 0 FAIL, 0 WARN; ignored rules only with a written reason.
 
 ### Taken in Wave 3 — T23 identity and store assets (#53, 2026-10-12)
 - Our own eighth-note icon (GPL) is the launcher icon (adaptive + monochrome), in-app logo and artwork placeholder. Store screenshots come from `ScreenshotsTest` against the debug demo server (invented music), opt-in (`-e screenshots true`), via `fastlane/screenshots.sh`.
