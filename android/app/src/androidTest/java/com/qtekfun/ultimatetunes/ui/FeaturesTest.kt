@@ -14,7 +14,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -131,9 +130,11 @@ class FeaturesTest {
     }
 
     private fun longPressTidewater() {
-        compose.onNodeWithContentDescription(tidewater).performScrollTo()
-            .performTouchInput { longClick() }
+        // The finger stays down until the menu opens, however slow the device is.
+        val song = compose.onNodeWithContentDescription(tidewater).performScrollTo()
+        song.performTouchInput { down(center) }
         waitFor(hasTestTag(TRACK_MENU_TAG))
+        song.performTouchInput { up() }
     }
 
     @Test

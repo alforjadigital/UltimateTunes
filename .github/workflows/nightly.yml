@@ -112,7 +112,8 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8044
+          # A crash of the app is only explained in the device's log.
+          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8044 || { mkdir -p app/build/reports/androidTests; adb logcat -d -b crash > app/build/reports/androidTests/crash.txt; adb logcat -d -t 20000 > app/build/reports/androidTests/logcat.txt; exit 1; }
 
       - name: Upload reports
         if: always()
