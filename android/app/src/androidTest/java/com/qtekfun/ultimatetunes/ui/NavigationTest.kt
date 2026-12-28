@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetunes.R
 import com.qtekfun.ultimatetunes.core.api.InMemoryServerConfigSource
@@ -93,9 +94,13 @@ class NavigationTest {
 
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
         compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        // The key field is added when the method changes; wait for it before reaching for it.
+        waitFor(hasTestTag(CONNECT_API_KEY_TAG))
         compose.onNodeWithTag(
             CONNECT_API_KEY_TAG
         ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
+        // The key field keyboard must not swallow the Connect tap.
+        closeSoftKeyboard()
         compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
 
         assertTitle(R.string.tab_home)
@@ -110,9 +115,13 @@ class NavigationTest {
 
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
         compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        // The key field is added when the method changes; wait for it before reaching for it.
+        waitFor(hasTestTag(CONNECT_API_KEY_TAG))
         compose.onNodeWithTag(
             CONNECT_API_KEY_TAG
         ).performScrollTo().performTextInput("utk_" + "Z".repeat(43))
+        // The key field keyboard must not swallow the Connect tap.
+        closeSoftKeyboard()
         compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
 
         waitFor(hasText(text(R.string.connect_error_key_refused)))
