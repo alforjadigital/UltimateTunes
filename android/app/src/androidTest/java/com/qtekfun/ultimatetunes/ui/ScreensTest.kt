@@ -277,6 +277,8 @@ class ScreensTest {
         // Connect again by hand, then disconnect: the form must not keep what was typed.
         compose.onNodeWithTag(CONNECT_SERVER_URL_TAG).performTextInput("music.example.net")
         compose.onNodeWithTag(CONNECT_METHOD_KEY_TAG).performScrollTo().performClick()
+        // The key field is added when the method changes; wait for it before reaching for it.
+        waitFor(hasTestTag(CONNECT_API_KEY_TAG))
         compose.onNodeWithTag(
             CONNECT_API_KEY_TAG
         ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
