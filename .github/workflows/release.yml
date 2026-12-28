@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 5
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -118,7 +118,7 @@ jobs:
 
   apk:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -191,7 +191,7 @@ jobs:
   helper:
     # The iPod helper as a wheel (ipod/), installable with pipx. Checked like in ci.yml, then built.
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -237,7 +237,7 @@ jobs:
   image:
     # After the APK: a failed APK build never leaves a pushed image tag behind.
     needs: [verify, apk, helper]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 60
     permissions:
       contents: read
@@ -295,7 +295,7 @@ jobs:
   publish:
     needs: [verify, apk, helper, image]
     if: needs.verify.outputs.publish == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 10
     permissions:
       contents: write
