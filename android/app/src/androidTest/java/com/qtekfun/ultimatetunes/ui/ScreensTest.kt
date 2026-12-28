@@ -282,6 +282,8 @@ class ScreensTest {
         compose.onNodeWithTag(
             CONNECT_API_KEY_TAG
         ).performScrollTo().performTextInput(FakeTunesApi.API_KEY)
+        // The key field keyboard must not swallow the Connect tap.
+        closeSoftKeyboard()
         compose.onNodeWithTag(CONNECT_BUTTON_TAG).performScrollTo().performClick()
         assertTitle(text(R.string.tab_home))
         openSettings()
