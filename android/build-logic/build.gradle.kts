@@ -9,7 +9,7 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-group = "com.qtekfun.ultimatetunes.buildlogic"
+group = "com.alforjadigital.ultimatetunes.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -55,7 +55,7 @@ tasks.test {
     useJUnitPlatform()
 }
 
-val conventions = "com.qtekfun.ultimatetunes.buildlogic"
+val conventions = "com.alforjadigital.ultimatetunes.buildlogic"
 
 gradlePlugin {
     plugins {

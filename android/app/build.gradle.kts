@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import com.qtekfun.ultimatetunes.buildlogic.CRITICAL_COVERAGE_VARIANT
-import com.qtekfun.ultimatetunes.buildlogic.versionCodeOf
+import com.alforjadigital.ultimatetunes.buildlogic.CRITICAL_COVERAGE_VARIANT
+import com.alforjadigital.ultimatetunes.buildlogic.versionCodeOf
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.KoverReportFilter
 
@@ -27,13 +27,13 @@ val appVersion: String = providers
 val releaseKeystore: String? = providers.environmentVariable("UT_KEYSTORE_FILE").orNull
 
 android {
-    namespace = "com.qtekfun.ultimatetunes"
+    namespace = "com.alforjadigital.ultimatetunes"
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatetunes"
+        applicationId = "com.alforjadigital.ultimatetunes"
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
-        testInstrumentationRunner = "com.qtekfun.ultimatetunes.HiltTestRunner"
+        testInstrumentationRunner = "com.alforjadigital.ultimatetunes.HiltTestRunner"
     }
 
     signingConfigs {
@@ -69,7 +69,7 @@ android {
 
 // Coverage policy (CLAUDE.md): >= 85 % (lines) over the :core modules and the view models.
 // Generated code and pure Compose UI are excluded.
-val coveredPackages = listOf("com.qtekfun.ultimatetunes.core")
+val coveredPackages = listOf("com.alforjadigital.ultimatetunes.core")
 val coveredClasses = listOf("*ViewModel")
 
 /**
@@ -79,9 +79,9 @@ val coveredClasses = listOf("*ViewModel")
  * yet passes, so the gate is in place before the code.
  */
 val criticalPackages = listOf(
-    "com.qtekfun.ultimatetunes.core.player.cache",
-    "com.qtekfun.ultimatetunes.core.player.prefetch",
-    "com.qtekfun.ultimatetunes.core.library.pending"
+    "com.alforjadigital.ultimatetunes.core.player.cache",
+    "com.alforjadigital.ultimatetunes.core.player.prefetch",
+    "com.alforjadigital.ultimatetunes.core.library.pending"
 )
 
 /**

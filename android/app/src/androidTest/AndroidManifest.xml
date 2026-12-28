@@ -9,8 +9,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <provider
-            android:name="com.qtekfun.ultimatetunes.export.TestDocumentsProvider"
-            android:authorities="com.qtekfun.ultimatetunes.test.documents"
+            android:name="com.alforjadigital.ultimatetunes.export.TestDocumentsProvider"
+            android:authorities="com.alforjadigital.ultimatetunes.test.documents"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -20,8 +20,8 @@
         </provider>
         <!-- Resets the folder and gives the app its grant; see the class. -->
         <provider
-            android:name="com.qtekfun.ultimatetunes.export.TestDocumentsControl"
-            android:authorities="com.qtekfun.ultimatetunes.test.control"
+            android:name="com.alforjadigital.ultimatetunes.export.TestDocumentsControl"
+            android:authorities="com.alforjadigital.ultimatetunes.test.control"
             android:exported="true" />
     </application>
 </manifest>

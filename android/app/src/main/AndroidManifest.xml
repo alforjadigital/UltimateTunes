@@ -83,7 +83,7 @@
           for the reasons given in its own manifest there (SessionCallback says who may do what).
         -->
         <service
-            android:name="com.qtekfun.ultimatetunes.core.player.session.PlaybackService"
+            android:name="com.alforjadigital.ultimatetunes.core.player.session.PlaybackService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
