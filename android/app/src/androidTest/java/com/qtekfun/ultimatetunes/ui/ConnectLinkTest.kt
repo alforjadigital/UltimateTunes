@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -92,15 +93,24 @@ class ConnectLinkTest {
         context.startActivity(linkIntent(link).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    /**
+     * How many nodes match. While a link opens, MainActivity is paused and for a moment there is no
+     * screen at all: that is 0 here, to go on waiting, and not the error Compose gives by default.
+     */
+    private fun count(matcher: SemanticsMatcher) =
+        compose.onAllNodes(matcher, useUnmergedTree = true)
+            .fetchSemanticsNodes(atLeastOneRootRequired = false).size
+
     private fun waitFor(matcher: SemanticsMatcher) {
         compose.waitUntil(TIMEOUT_MS) {
-            compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            count(matcher) > 0
         }
     }
 
     private fun waitForNo(matcher: SemanticsMatcher) {
         compose.waitUntil(TIMEOUT_MS) {
-            compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+            // Gone from a screen that is there, not because there is no screen.
+            count(isRoot()) > 0 && count(matcher) == 0
         }
     }
 
