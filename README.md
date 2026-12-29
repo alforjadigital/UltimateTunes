@@ -35,7 +35,7 @@ Part of the Ultimate family with [UltimateCalendar](https://github.com/qtekfun/U
 
 UltimateTunes is meant for one household on hardware you control, reached over your LAN or a private network such as Tailscale; there is no public instance. Nothing is published yet (no images, no releases), so you build it yourself:
 
-1. Build the server image: `docker build -f server/Dockerfile -t ghcr.io/qtekfun/ultimatetunes-server:local .`
+1. Build the server image: `docker build -f server/Dockerfile -t ghcr.io/alforjadigital/ultimatetunes-server:local .`
 2. Next to a copy of [`server/compose.yaml`](server/compose.yaml), write a `.env` with `UT_VERSION=local`, `UT_MUSIC_PATH=` your music folder and `UT_BIND=127.0.0.1:8044`, and two random secrets, `secrets/worker_token` and `secrets/admin_session_secret` (`openssl rand -hex 32` each). The file's header explains every setting.
 3. `docker compose up -d` (migrations run first), then create the first admin once: `docker compose exec api ultimatetunes bootstrap-admin <name>` asks for its password. There is no default password ([admin guide](docs/admin-guide.md#first-admin)).
 4. Reach it over HTTPS from your devices, for example with `tailscale serve --bg 8044` (for the admin panel behind it, set `UT_TRUSTED_PROXIES` as [deploy/README.md](deploy/README.md) explains). Keep it off the open Internet unless you follow the exposure checklist there.

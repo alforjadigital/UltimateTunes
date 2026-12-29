@@ -145,9 +145,9 @@ Test the restore on a throwaway copy, never on the live volume:
 ```sh
 docker volume create ut-restore-test
 docker run --rm -v ut-restore-test:/data -v "$PWD:/in:ro" --user 10001:10001 --entrypoint sh \
-  ghcr.io/qtekfun/ultimatetunes-server:${UT_VERSION} -c 'cp /in/ultimatetunes-YYYY-MM-DD.db /data/ultimatetunes.db'
-docker run --rm -v ut-restore-test:/data ghcr.io/qtekfun/ultimatetunes-server:${UT_VERSION} migrate
-docker run --rm -v ut-restore-test:/data --entrypoint python ghcr.io/qtekfun/ultimatetunes-server:${UT_VERSION} \
+  ghcr.io/alforjadigital/ultimatetunes-server:${UT_VERSION} -c 'cp /in/ultimatetunes-YYYY-MM-DD.db /data/ultimatetunes.db'
+docker run --rm -v ut-restore-test:/data ghcr.io/alforjadigital/ultimatetunes-server:${UT_VERSION} migrate
+docker run --rm -v ut-restore-test:/data --entrypoint python ghcr.io/alforjadigital/ultimatetunes-server:${UT_VERSION} \
   -c "import sqlite3; print(sqlite3.connect('/data/ultimatetunes.db').execute('PRAGMA integrity_check').fetchone())"
 docker volume rm ut-restore-test
 ```

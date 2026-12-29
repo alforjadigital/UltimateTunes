@@ -109,7 +109,7 @@ From the repository root, on the host:
 1. **Build the image locally** (publishing is paused, `RELEASING.md`):
    ```sh
    export UT_VERSION=$(cat VERSION)
-   docker build -f server/Dockerfile -t ghcr.io/qtekfun/ultimatetunes-server:$UT_VERSION .
+   docker build -f server/Dockerfile -t ghcr.io/alforjadigital/ultimatetunes-server:$UT_VERSION .
    ```
 2. **Settings**: `cp deploy/traefik-cloudflared/.env.example deploy/traefik-cloudflared/.env`, then set every value (at least `UT_VERSION`, `UT_MUSIC_PATH`, `UT_PUBLIC_HOST`, the Traefik network, subnet and pinned addresses, your LAN ranges).
 3. **Secrets**, fresh, in an owner-only folder, never committed:

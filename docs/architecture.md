@@ -92,7 +92,7 @@ flowchart LR
   worker --- vytdlp
 ```
 
-- **One image, three services**: `ghcr.io/qtekfun/ultimatetunes-server` runs as `migrate`
+- **One image, three services**: `ghcr.io/alforjadigital/ultimatetunes-server` runs as `migrate`
   (applies the SQL migrations and exits), `api` (the HTTP server, the only one with the
   database) and `worker` (downloads and tagging, no database).
 - **The api has two listeners** on one app (`listeners.py`): the **client listener** on 8044
@@ -130,7 +130,7 @@ From `server/compose.yaml` (production example) and `server/Dockerfile`. All thr
 
 | | `migrate` | `api` | `worker` |
 |---|---|---|---|
-| Image | `ghcr.io/qtekfun/ultimatetunes-server:${UT_VERSION}` | same | same |
+| Image | `ghcr.io/alforjadigital/ultimatetunes-server:${UT_VERSION}` | same | same |
 | Command | `ultimatetunes migrate` | `ultimatetunes api` | `ultimatetunes worker` |
 | User | `10001:10001` (`tunes`, no shell, no home) | same | same |
 | Root filesystem | read-only, `/tmp` tmpfs | same | same |
