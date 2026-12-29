@@ -44,7 +44,8 @@ services:
     volumes: [data:/data, music:/music, staging:/staging]
     networks: [default, internal]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8044/readyz', timeout=3)"]
+      # No spaces in the code: the older Podman of our CI runner splits the command on them.
+      test: ["CMD", "python", "-c", "__import__('urllib.request').request.urlopen('http://127.0.0.1:8044/readyz',timeout=3)"]
       interval: 5s
       timeout: 5s
       retries: 10
