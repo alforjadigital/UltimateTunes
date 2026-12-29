@@ -9,6 +9,11 @@ All notable changes to UltimateTunes (server and app share one version). Written
 
 ## [Unreleased]
 
+## [1.0.0-rc.37] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatetunes`. Android sees a new app: it installs next to the old one and does not take its data. The server does not change.
+
 ## [1.0.0-rc.36] - 2026-12-26
 
 ### Added
