@@ -121,6 +121,8 @@ jobs:
           make contracts
 
   check:
+    # One heavy job at a time: two do not fit in the memory of the machine.
+    needs: contracts
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
