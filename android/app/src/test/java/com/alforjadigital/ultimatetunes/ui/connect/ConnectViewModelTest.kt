@@ -10,6 +10,7 @@ import com.alforjadigital.ultimatetunes.core.api.fake.FakeTunesServer
 import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.apiWith
 import com.alforjadigital.ultimatetunes.ui.awaitFirst
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import java.util.Optional
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -41,11 +42,15 @@ class ConnectViewModelTest {
         server = FakeTunesServer().start()
         source = InMemoryServerConfigSource()
         gate = ConnectionGate(source)
-        viewModel = ConnectViewModel(apiWith(source), gate, CleartextPolicy { true })
+        viewModel =
+            ConnectViewModel(apiWith(source), gate, CleartextPolicy { true }).also { created += it }
     }
+
+    private val created = mutableListOf<ConnectViewModel>()
 
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
     }
 
@@ -208,7 +213,7 @@ class ConnectViewModelTest {
             apiWith(source),
             ConnectionGate(source),
             cleartext = { host -> host == "10.0.2.2" }
-        )
+        ).also { created += it }
         strict.onServerUrlChange("http://music.example.net")
         strict.onMethodChange(ConnectMethod.API_KEY)
         strict.onApiKeyChange(FakeTunesServer.API_KEY)
@@ -230,7 +235,7 @@ class ConnectViewModelTest {
             gate,
             CleartextPolicy { true },
             deviceName = { " Pixel\u0007 9 " }
-        )
+        ).also { created += it }
         signIn(username = " ${FakeTunesServer.USERNAME} ", vm = named)
         assertEquals(ConnectMethod.PASSWORD, named.state.value.method)
 
@@ -367,7 +372,7 @@ class ConnectViewModelTest {
             ConnectionGate(source),
             CleartextPolicy { true },
             Optional.of(demo)
-        )
+        ).also { created += it }
         assertEquals(DEMO_LABEL, withDemo.demoLabelRes)
 
         withDemo.tryDemo()
@@ -390,7 +395,7 @@ class ConnectViewModelTest {
             ConnectionGate(source),
             CleartextPolicy { true },
             Optional.of(demo)
-        )
+        ).also { created += it }
 
         withDemo.tryDemo()
         val state = withDemo.state.awaitFirst { !it.checking }

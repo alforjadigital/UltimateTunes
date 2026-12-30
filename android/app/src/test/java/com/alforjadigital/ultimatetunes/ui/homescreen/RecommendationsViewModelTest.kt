@@ -8,6 +8,7 @@ import com.alforjadigital.ultimatetunes.core.api.InMemoryServerConfigSource
 import com.alforjadigital.ultimatetunes.core.api.fake.FakeTunesServer
 import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.apiWith
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import com.alforjadigital.ultimatetunes.ui.connectedApi
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -31,8 +32,11 @@ class RecommendationsViewModelTest {
         server = FakeTunesServer().start()
     }
 
+    private val created = mutableListOf<RecommendationsViewModel>()
+
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
     }
 
@@ -57,7 +61,9 @@ class RecommendationsViewModelTest {
 
     @Test
     fun `the three kinds of shelf come from recommendations, with cover URLs`() = runTest {
-        val content = RecommendationsViewModel(connectedApi(server)).awaitContent()
+        val content = RecommendationsViewModel(connectedApi(server)).also {
+            created += it
+        }.awaitContent()
 
         assertFalse(content.isEmpty)
         assertEquals(listOf("Copper Fields", "Brasas"), content.recommendedForYou.map { it.title })
@@ -79,7 +85,7 @@ class RecommendationsViewModelTest {
 
     @Test
     fun `an empty history hides the section`() = runTest {
-        val viewModel = RecommendationsViewModel(connectedApi(server))
+        val viewModel = RecommendationsViewModel(connectedApi(server)).also { created += it }
         viewModel.awaitContent()
 
         server.dispatcher.override("ut/v1/recommendations") {
@@ -96,7 +102,7 @@ class RecommendationsViewModelTest {
 
     @Test
     fun `a refresh that fails keeps what is shown`() = runTest {
-        val viewModel = RecommendationsViewModel(connectedApi(server))
+        val viewModel = RecommendationsViewModel(connectedApi(server)).also { created += it }
         val shown = viewModel.awaitContent()
         server.takeRequest()
 
@@ -112,7 +118,10 @@ class RecommendationsViewModelTest {
     @Test
     fun `without a server there is nothing to show`() = runTest {
         // A missing server resolves synchronously to a failure, so the section stays hidden (null).
-        val viewModel = RecommendationsViewModel(apiWith(InMemoryServerConfigSource()))
+        val viewModel = RecommendationsViewModel(apiWith(InMemoryServerConfigSource())).also {
+            created +=
+                it
+        }
 
         assertNull(viewModel.state.value)
     }

@@ -8,6 +8,7 @@ import com.alforjadigital.ultimatetunes.core.api.fake.FakeTunesServer
 import com.alforjadigital.ultimatetunes.core.api.model.SongId
 import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.awaitFirst
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import com.alforjadigital.ultimatetunes.ui.connectedApi
 import com.alforjadigital.ultimatetunes.ui.model.LoadError
 import com.alforjadigital.ultimatetunes.ui.model.LoadState
@@ -31,15 +32,18 @@ class StationViewModelTest {
         server = FakeTunesServer().start()
     }
 
+    private val created = mutableListOf<StationViewModel>()
+
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
     }
 
     private fun viewModel() = StationViewModel(
         SavedStateHandle(mapOf(StationViewModel.ARG_SEED to seed)),
         connectedApi(server)
-    )
+    ).also { created += it }
 
     @Test
     fun `the station asks the radio for its seed and queues the seed first`() = runTest {

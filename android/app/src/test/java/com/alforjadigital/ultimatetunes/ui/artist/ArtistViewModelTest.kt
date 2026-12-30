@@ -9,6 +9,7 @@ import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.TestCatalog
 import com.alforjadigital.ultimatetunes.ui.awaitLoaded
 import com.alforjadigital.ultimatetunes.ui.awaitReady
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import com.alforjadigital.ultimatetunes.ui.connectedApi
 import com.alforjadigital.ultimatetunes.ui.dropConnection
 import com.alforjadigital.ultimatetunes.ui.model.LoadError
@@ -33,8 +34,11 @@ class ArtistViewModelTest {
         server = FakeTunesServer().start()
     }
 
+    private val created = mutableListOf<ArtistViewModel>()
+
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
         catalog.close()
     }
@@ -44,7 +48,7 @@ class ArtistViewModelTest {
         connectedApi(server),
         catalog.repository,
         catalog.sync
-    )
+    ).also { created += it }
 
     @Test
     fun `the artist comes with their albums`() = runTest {

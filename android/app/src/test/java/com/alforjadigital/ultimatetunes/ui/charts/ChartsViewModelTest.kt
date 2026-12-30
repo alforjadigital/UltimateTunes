@@ -8,6 +8,7 @@ import com.alforjadigital.ultimatetunes.core.api.fake.FakeTunesServer
 import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.apiWith
 import com.alforjadigital.ultimatetunes.ui.awaitFirst
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import com.alforjadigital.ultimatetunes.ui.connectedApi
 import com.alforjadigital.ultimatetunes.ui.model.LoadError
 import com.alforjadigital.ultimatetunes.ui.model.LoadState
@@ -34,14 +35,17 @@ class ChartsViewModelTest {
         server = FakeTunesServer().start()
     }
 
+    private val created = mutableListOf<ChartsViewModel>()
+
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
     }
 
     @Test
     fun `the chart songs come from charts with cover URLs and a country query`() = runTest {
-        val viewModel = ChartsViewModel(connectedApi(server))
+        val viewModel = ChartsViewModel(connectedApi(server)).also { created += it }
 
         val content = (
             viewModel.state.awaitFirst { it !is LoadState.Loading } as LoadState.Ready
@@ -69,7 +73,7 @@ class ChartsViewModelTest {
                 body = """{"country":"ZZ","items":[]}"""
             )
         }
-        val viewModel = ChartsViewModel(connectedApi(server))
+        val viewModel = ChartsViewModel(connectedApi(server)).also { created += it }
 
         val content = (
             viewModel.state.awaitFirst { it !is LoadState.Loading } as LoadState.Ready
@@ -83,7 +87,7 @@ class ChartsViewModelTest {
         server.dispatcher.override("ut/v1/charts") {
             MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()
         }
-        val viewModel = ChartsViewModel(connectedApi(server))
+        val viewModel = ChartsViewModel(connectedApi(server)).also { created += it }
         assertEquals(
             LoadState.Failed(LoadError.NETWORK),
             viewModel.state.awaitFirst { it !is LoadState.Loading }
@@ -97,7 +101,9 @@ class ChartsViewModelTest {
 
     @Test
     fun `without a server it is a configuration error`() = runTest {
-        val viewModel = ChartsViewModel(apiWith(InMemoryServerConfigSource()))
+        val viewModel = ChartsViewModel(apiWith(InMemoryServerConfigSource())).also {
+            created += it
+        }
 
         assertEquals(
             LoadState.Failed(LoadError.NOT_CONFIGURED),

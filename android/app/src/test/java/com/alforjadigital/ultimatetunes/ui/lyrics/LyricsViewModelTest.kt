@@ -9,6 +9,7 @@ import com.alforjadigital.ultimatetunes.core.api.model.Lyrics
 import com.alforjadigital.ultimatetunes.core.api.model.SongId
 import com.alforjadigital.ultimatetunes.ui.MainDispatcherExtension
 import com.alforjadigital.ultimatetunes.ui.awaitFirst
+import com.alforjadigital.ultimatetunes.ui.closeForTest
 import com.alforjadigital.ultimatetunes.ui.connectedApi
 import com.alforjadigital.ultimatetunes.ui.dropConnection
 import com.alforjadigital.ultimatetunes.ui.model.LoadError
@@ -37,8 +38,11 @@ class LyricsViewModelTest {
         server = FakeTunesServer().start()
     }
 
+    private val created = mutableListOf<LyricsViewModel>()
+
     @AfterEach
     fun tearDown() {
+        created.forEach { it.closeForTest() }
         server.close()
     }
 
@@ -47,13 +51,13 @@ class LyricsViewModelTest {
 
     @Test
     fun `nothing loads until the lyrics are shown`() {
-        LyricsViewModel(connectedApi(server))
+        LyricsViewModel(connectedApi(server)).also { created += it }
         assertEquals(0, server.requestCount)
     }
 
     @Test
     fun `synced lyrics of the song playing, with their times`() = runTest {
-        val viewModel = LyricsViewModel(connectedApi(server))
+        val viewModel = LyricsViewModel(connectedApi(server)).also { created += it }
         viewModel.show(song)
 
         val state = viewModel.loaded()
@@ -67,7 +71,7 @@ class LyricsViewModelTest {
 
     @Test
     fun `showing the same song again does not reload, another song does`() = runTest {
-        val viewModel = LyricsViewModel(connectedApi(server))
+        val viewModel = LyricsViewModel(connectedApi(server)).also { created += it }
         viewModel.show(song)
         viewModel.loaded()
         viewModel.show(song)
@@ -88,7 +92,7 @@ class LyricsViewModelTest {
     @Test
     fun `a song without lyrics says so`() = runTest {
         server.dispatcher.override("rest/getLyricsBySongId") { subsonicOk("lyricsList", "{}") }
-        val viewModel = LyricsViewModel(connectedApi(server))
+        val viewModel = LyricsViewModel(connectedApi(server)).also { created += it }
         viewModel.show(song)
 
         assertEquals(LoadState.Ready(null), viewModel.loaded().content)
@@ -104,7 +108,7 @@ class LyricsViewModelTest {
             check(release.tryAcquire(RELEASE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) { "not released" }
             dropConnection()
         }
-        val viewModel = LyricsViewModel(connectedApi(server))
+        val viewModel = LyricsViewModel(connectedApi(server)).also { created += it }
         viewModel.retry()
         assertEquals(0, server.requestCount)
 
