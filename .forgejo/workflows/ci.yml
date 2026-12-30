@@ -41,10 +41,10 @@ jobs:
         run: apt-get update && apt-get install -y --no-install-recommends ffmpeg make
 
       - name: Install
-        run: uv sync --locked
+        run: ../tools/ci/as-user.sh uv sync --locked
 
       - name: Check
-        run: make check
+        run: ../tools/ci/as-user.sh make check
 
       - name: Upload reports
         if: failure()
@@ -117,8 +117,8 @@ jobs:
         env:
           UT_TEST_POSTGRES_URL: postgresql://postgres:ci@postgres:5432/ultimatetunes
         run: |
-          uv sync --locked
-          make contracts
+          ../tools/ci/as-user.sh uv sync --locked
+          ../tools/ci/as-user.sh make contracts
 
   check:
     # One heavy job at a time: two do not fit in the memory of the machine.
