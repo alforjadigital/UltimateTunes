@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Every gate CI runs on the server (CLAUDE.md, Commands). `uv sync --locked` first.
+# Every gate CI runs on the server (our rules, Commands). `uv sync --locked` first.
 
 .PHONY: check lint types test security deps contracts
 
@@ -15,7 +15,7 @@ types:
 	uv run mypy
 
 # pytest enforces >= 85 % overall; tools/critical_coverage.py then 100 % lines and branches on the
-# critical modules of CLAUDE.md (auth, rate limiter, ids, path sanitizer, job and streaming states).
+# critical modules of our rules (auth, rate limiter, ids, path sanitizer, job and streaming states).
 test:
 	mkdir -p reports
 	uv run pytest
@@ -25,7 +25,7 @@ security:
 	uv run bandit -c pyproject.toml -r src tools
 	uv run pip-audit --skip-editable
 
-# No telemetry, analytics or crash-reporting package anywhere in the lock (CLAUDE.md).
+# No telemetry, analytics or crash-reporting package anywhere in the lock (our rules).
 deps:
 	uv run python tools/forbidden_deps.py uv.lock
 

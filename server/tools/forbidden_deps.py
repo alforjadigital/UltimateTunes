@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fails if uv.lock resolves a telemetry, analytics or crash-reporting package (CLAUDE.md).
+"""Fails if uv.lock resolves a telemetry, analytics or crash-reporting package (our rules).
 
 Checks every locked package, runtime and dev groups alike, so a transitive dependency cannot
 slip one in either.
@@ -66,7 +66,7 @@ def main(argv: list[str]) -> int:
     found = offenders(locked_packages(lock))
     if found:
         sys.stderr.write(f"Forbidden telemetry/analytics dependencies in {lock}: {found}\n")
-        sys.stderr.write("See CLAUDE.md, Free-software and privacy rules.\n")
+        sys.stderr.write("See our rules, Free-software and privacy rules.\n")
         return 1
     sys.stdout.write(f"forbidden dependencies: none in {lock}\n")
     return 0

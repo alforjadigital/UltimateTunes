@@ -29,7 +29,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.version]
 path = "../VERSION"
-pattern = "^(?P<version>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)\\s*$"
+pattern = "^(?P<version>\\d+\\.\\d+\\.\\d+)\\s*$"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ultimatetunes_ipod"]

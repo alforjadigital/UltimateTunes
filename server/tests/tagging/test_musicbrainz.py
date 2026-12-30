@@ -63,7 +63,7 @@ async def test_search_sends_the_user_agent_and_paces_requests(
     assert len(found) == 2  # the non-object entry is dropped
     request = route.calls[0].request
     assert request.headers["user-agent"] == USER_AGENT
-    assert "github.com/qtekfun/UltimateTunes" in USER_AGENT
+    assert "github.com/alforjadigital/ultimatetunes-server" in USER_AGENT
     assert request.url.params["fmt"] == "json"
     assert request.url.params["query"] == search_query(QUERY)
     assert sleeper.slept == [1, 1]  # one request per second

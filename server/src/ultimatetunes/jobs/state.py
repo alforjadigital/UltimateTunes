@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The job state machine (contracts/openapi/internal-worker.yaml, 100 % coverage, CLAUDE.md).
+"""The job state machine (contracts/openapi/internal-worker.yaml, 100 % coverage, our rules).
 
 Pure decisions, no I/O: the queue (`queue.py`) asks this module which move is allowed and
 where a release goes, then writes the result with conditional updates.

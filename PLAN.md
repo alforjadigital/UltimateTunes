@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # UltimateTunes — Task plan
 
-Rules: one task per branch `feat/tNN-<slug>`, its gates green before the PR (`make -C server check` and/or `./gradlew check`), merge only through a PR with GitHub CI green (`tools/ci-local.sh` runs the same gates locally) and the independent review without blocking findings. Tick `[x]` when done, with `*Result:*` when something differs from the plan. Every task is verifiable (a test or a described manual check). Paths each task may write: `.claude/ownership.json`.
+Rules: one task per branch `feat/tNN-<slug>`, its gates green before the PR (`make -C server check` and/or `./gradlew check`), merge only through a PR with GitHub CI green (`tools/ci-local.sh` runs the same gates locally) and the independent review without blocking findings. Tick `[x]` when done, with `*Result:*` when something differs from the plan. Every task is verifiable (a test or a described manual check).
 
 **Waves.** Tasks of the same wave and different streams run **in parallel**, one subagent each, in their own worktree. Within a stream, tasks run in order. The coordinator stops at the **checkpoint** at the end of each wave and reports to the user (what was done, what fails, what is next) before starting the next wave.
 

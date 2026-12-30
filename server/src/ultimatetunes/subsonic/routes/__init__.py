@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Every OpenSubsonic route file. Each one is owned by a single stream (.claude/ownership.json)."""
+"""Every OpenSubsonic route file. Each one is owned by a single stream."""
 
 from ultimatetunes.subsonic.router import SubsonicRouter
 from ultimatetunes.subsonic.routes import (

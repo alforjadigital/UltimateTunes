@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Account passwords: Argon2id (CLAUDE.md, Security), and the password policy.
+"""Account passwords: Argon2id (our rules, Security), and the password policy.
 
 Parameters follow the OWASP minimum for Argon2id (19 MiB, 2 iterations, 1 lane) instead of
 argon2-cffi's 64 MiB default, to stay inside the server's RAM budget when several logins run at

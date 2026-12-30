@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """No API key, password or password hash ever reaches a log record, an audit entry or an error
-(CLAUDE.md, Security). Our records are checked raw, before the redacting filter, so the auth code
+(our rules, Security). Our records are checked raw, before the redacting filter, so the auth code
 itself never emits a secret; every record is checked once more through the redacting pipeline."""
 
 import json

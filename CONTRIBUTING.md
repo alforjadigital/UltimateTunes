@@ -17,9 +17,9 @@ Thanks for helping! A few rules keep UltimateTunes free, safe and easy to review
 
 ## Workflow
 
-1. One task or fix per branch (`feat/tNN-…`, `fix/…`) from `master`; changes land only through pull requests with green checks, squash-merged. GitHub Actions are disabled for now, so "green checks" means `tools/ci-local.sh` green on the branch merged with master, plus the independent review.
-2. The **PR title** is a [Conventional Commit](https://www.conventionalcommits.org): it becomes the squash commit.
-3. Before pushing: `make -C server check` and/or `cd android && ./gradlew check`; before merging, `tools/ci-local.sh` on a clean tree with no arguments (it picks the groups from the diff and always runs the PR title, secrets and store-text gates) or `--all`.
+1. One task or fix per branch (`feat/tNN-…`, `fix/…`) from `master`; changes land only through pull requests with green checks, plus the independent review.
+2. The **PR title** is a [Conventional Commit](https://www.conventionalcommits.org).
+3. Before pushing: `make -C server check`, `make -C ipod check` and/or `cd android && ./gradlew check`.
 4. `VERSION` and `CHANGELOG.md` change only in a release PR: see RELEASING.md.
 5. Contracts (`contracts/`) change in their own PR, before the code that needs them.
 
@@ -31,20 +31,20 @@ Thanks for helping! A few rules keep UltimateTunes free, safe and easy to review
 
 ## Tests
 
-- Server: pytest, respx, fake music catalog and fake downloader; schemathesis against `contracts/`. No test reaches YouTube (only the nightly canary does).
+- Server: pytest, respx, fake music catalog and fake downloader; schemathesis against `contracts/`. No test reaches YouTube (only the canary of a real server does).
 - Android: JUnit 5, MockK, Turbine, MockWebServer with the fake server of `:core:api`; Compose UI tests for key flows. Never run `connectedDebugAndroidTest` on a phone whose data you want to keep: it uninstalls the app.
 - Coverage ≥ 85 %; **100 %** on auth, rate limiting, id resolution, path sanitizer, job and streaming state machines, client cache policy and prefetch planner. A test must be able to fail for a real reason.
 
 ## Dependencies
 
-Dependabot keeps versions up to date; do not bump them by hand. Regenerate `server/uv.lock` with `uv lock` and `android/gradle/verification-metadata.xml` from a clean Gradle home.
+Renovate keeps versions up to date; do not bump them by hand. Regenerate `server/uv.lock` with `uv lock` and `android/gradle/verification-metadata.xml` from a clean Gradle home.
 
-Android Lint runs with warnings as errors, including its network-backed version checks (`NewerVersionAvailable`, `AndroidGradlePluginVersion`, `GradleDependency`). When a new Gradle, AGP, Kotlin or library release comes out, `./gradlew check` can start failing on a branch nobody changed. That is expected: the matching Dependabot PR fixes it, so merge (or rebase onto) that PR. Do not disable these checks or add them to a baseline.
+Android Lint runs with warnings as errors, including its network-backed version checks (`NewerVersionAvailable`, `AndroidGradlePluginVersion`, `GradleDependency`). When a new Gradle, AGP, Kotlin or library release comes out, `./gradlew check` can start failing on a branch nobody changed. That is expected: the matching Renovate PR fixes it, so merge (or rebase onto) that PR. Do not disable these checks or add them to a baseline.
 
 ## Quality gates
 
-`make -C server check` and `./gradlew check` run the same gates as CI; `tools/ci-local.sh` runs all of CI locally:
+`make -C server check` and `./gradlew check` run the same gates as CI:
 
 - Coverage ≥ 85 % overall, and 100 % lines and branches on the critical areas. Server: `server/tools/critical_coverage.py` (patterns in `CRITICAL`). Android: `criticalPackages` in `android/app/build.gradle.kts` (`koverVerifyCritical`). An area with no code yet passes and is enforced from its first file. A critical file missing from the coverage report fails, and so does a coverage exclusion (`# pragma: no cover`, `# pragma: no branch`) inside one: critical code is covered by tests, never excluded.
 - Forbidden dependencies. Server: `server/tools/forbidden_deps.py` reads every package in `uv.lock`. Android: `checkForbiddenDependencies` walks the shipped and test runtime classpaths of every module.
-- In CI (`tools/ci-local.sh` groups `secrets` and `docker`): gitleaks over the branch's commits, Trivy on the image. The Conventional Commit PR title is checked by `tools/ci-local.sh` (group `pr-title`, same rule as `pr-title.yml`).
+- In CI: gitleaks over the history, known vulnerabilities and the analysis of the APK. Trivy and OWASP ZAP run over the server image in its public repository, before each version and every week.

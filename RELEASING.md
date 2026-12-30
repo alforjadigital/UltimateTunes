@@ -5,84 +5,53 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Releasing
 
-Releases are manual and tag-driven, like UltimateCalendar. One version for the server and the app.
-
-## Publishing
-
-Publishing is on since 1.0.0-rc.2 (2026-10-13, the author's request; SPEC §11): the **Release** workflow is enabled and a `v*` tag push publishes the signed APK as a GitHub Release (pre-release for `-rc.N`) and the server image to GHCR. The repository is public, so this costs nothing. **Nightly** stays disabled.
-
-- **To publish**, push the tag of a merged release PR (step 7 below). Signing uses the existing `UT_*` repository secrets. Before tagging, a dry run (`gh workflow run release.yml --ref <branch> -f dry_run=true`) builds and checks everything without publishing.
-- **Local signed builds** (`./gradlew assembleRelease`) need the four `UT_*` variables in the environment (`UT_KEYSTORE_FILE`, `UT_KEYSTORE_PASSWORD`, `UT_KEY_ALIAS`, `UT_KEY_PASSWORD`); without `UT_KEYSTORE_FILE` the APK is unsigned, and with the file but a missing password or alias the signing step fails. The server image can be built locally with `docker build -f server/Dockerfile .` and run with Compose; migrations first with `ultimatetunes migrate`.
-- `VERSION`, `CHANGELOG.md` and the store changelogs still change only in a release PR, as below.
+One version for the server, the app and the iPod helper.
 
 ## Versions
 
-- The version lives in one place: the root `VERSION` file, SemVer (`1.2.3`) or `1.2.3-rc.N` for a release candidate. `android/` and `server/pyproject.toml` read it.
-- The Android version code is derived from it, never set by hand (`tools/version-code.sh`): `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + N`, with `N = 99` for a final release. `1.0.0-rc.1` is `1000001`, `1.0.0` is `1000099`.
-- Before 1.0.0 everything is `0.x`.
+- The version lives in one place: the root `VERSION` file, as plain SemVer: `1.2.3`. There are no release candidates.
+- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + 99`. So `1.0.0` is `1000099` (`tools/version-code.sh`). The 99 keeps every version above the release candidates there were until December 2026.
+- Never move or delete a pushed tag. If a release is wrong, fix it and tag the next version.
 
-## Signing (one time, by the author)
+## Signing (one time)
 
-1. Create the key and keep the file and passwords **backed up** (if it is lost, users must uninstall to update).
+Releases are signed with the project's own key.
+
+1. Create the key, and keep the file and passwords somewhere safe and **backed up**: if the key is lost, users would have to uninstall to update.
    ```sh
    keytool -genkeypair -v -keystore ultimatetunes-release.jks -alias ultimatetunes \
      -keyalg RSA -keysize 4096 -validity 10000
    ```
-2. Repository secrets (Settings → Secrets and variables → Actions):
+2. Add these secrets to the repository (Settings → Actions → Secrets). Only the job that signs sees them, and nothing of the project runs there:
    - `UT_KEYSTORE_BASE64`: `base64 -w0 ultimatetunes-release.jks`
    - `UT_KEYSTORE_PASSWORD`, `UT_KEY_ALIAS` (`ultimatetunes`), `UT_KEY_PASSWORD`
-3. The server image goes to GHCR with the workflow's own token (`packages: write`); no secret needed. Make the package public or keep it private and `docker login ghcr.io` on the server.
 
-Without the `UT_*` variables, `./gradlew assembleRelease` builds an unsigned APK.
+`./gradlew assembleRelease` (in `android/`) always builds an unsigned APK.
+
+### The key of the server repository
+
+`SERVER_REPO_DEPLOY_KEY` is the private half of a deploy key of [ultimatetunes-server](https://github.com/alforjadigital/ultimatetunes-server) with write access. It opens nothing else. If it is lost, make another one:
+
+```sh
+ssh-keygen -t ed25519 -N '' -C 'UltimateTunes release' -f server-repo
+gh repo deploy-key add server-repo.pub -R alforjadigital/ultimatetunes-server --allow-write --title 'UltimateTunes release'
+```
 
 ## Making a release
 
-The coordinator prepares the release PR and, once it is merged, pushes the tag (the author allowed it on 2026-10-13: only `v` + the current `VERSION`, from `master`, never a delete or move). The author can push it too. Worked example: the first pre-release, `0.0.1-rc.1`, whose versionCode is `101`.
-
-1. Compute the version code and branch from an up-to-date `master`:
+1. Move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`.
+2. Write the version in `VERSION`: the app, the server and the iPod helper read it.
+3. Write a short summary for the stores in `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `es-ES/changelogs/<versionCode>.txt` (at most 500 characters). `tools/check-store-texts.sh --release` checks them.
+4. Commit (`chore: release X.Y.Z`), merge to `master` when the CI is green, then tag and push the tag:
    ```sh
-   git switch master && git pull
-   tools/version-code.sh 0.0.1-rc.1        # prints 101
-   git switch -c release/0.0.1-rc.1
+   git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-2. `VERSION`: exactly `0.0.1-rc.1` (one line).
-3. `CHANGELOG.md`: move the `[Unreleased]` notes under `## [0.0.1-rc.1] - YYYY-MM-DD` (today's date) and leave an empty `## [Unreleased]` above it. The Release workflow publishes exactly that section (`tools/release-notes.sh 0.0.1-rc.1` prints it) and fails if it is missing or empty.
-4. Store summaries for that version code (≤ 500 characters, plain user-facing text): `fastlane/metadata/android/en-US/changelogs/101.txt` and `fastlane/metadata/android/es-ES/changelogs/101.txt`.
-5. Check locally, commit, push and open the PR:
-   ```sh
-   tools/tests/run.sh
-   tools/check-store-texts.sh --release
-   tools/release-notes.sh 0.0.1-rc.1
-   git add VERSION CHANGELOG.md fastlane/metadata/android/*/changelogs/101.txt
-   git commit -m "chore: release 0.0.1-rc.1"
-   git push -u origin release/0.0.1-rc.1
-   gh pr create --title "chore: release 0.0.1-rc.1" --body "Release 0.0.1-rc.1 (versionCode 101), see RELEASING.md."
-   ```
-   On a `release/*` PR, CI's `store-texts` job and the **Release** workflow's dry run (it runs on PRs that change `VERSION`) require the CHANGELOG section and both store changelogs; the dry run also builds the APK and the amd64 + arm64 image without publishing anything.
-6. Merge the PR (squash) once every check is green.
-7. **The author or the coordinator** tags the squash commit on `master` and pushes the tag (pull first: the tag must match `VERSION`):
-   ```sh
-   git switch master && git pull
-   git tag -a v0.0.1-rc.1 -m "UltimateTunes 0.0.1-rc.1"
-   git push origin v0.0.1-rc.1
-   ```
-8. The **Release** workflow, on the tag: checks that the tag is `v` + `VERSION` and that the notes and store changelogs exist, runs the tools' tests, runs `./gradlew check assembleRelease` with the `UT_*` secrets, verifies the APK signature, `versionName` and `versionCode`, builds the multi-arch image (`linux/amd64`, `linux/arm64`, SBOM and provenance) and pushes `ghcr.io/alforjadigital/ultimatetunes-server:0.0.1-rc.1`, then publishes the GitHub Release with the notes, `UltimateTunes-0.0.1-rc.1.apk` and `UltimateTunes-0.0.1-rc.1.apk.sha256`, plus the iPod helper wheel `ultimatetunes_ipod-0.0.1rc1-py3-none-any.whl` and its `.sha256` (checked with `make -C ipod check`, smoke-installed in a clean venv; `docs/ipod-guide.md` tells how to install it with pipx). A `-rc.N` is a **pre-release** and never moves `latest`; a final `X.Y.Z` also gets the image tag `latest` and becomes the latest Release.
-9. If the workflow fails, never move a pushed tag: fix on `master` and release the next candidate (`0.0.1-rc.2`). The image is pushed only after the APK built, and the Release is created last.
-10. Phones update through [Obtainium](https://github.com/ImranR98/Obtainium) pointed at the repository (enable pre-releases to get candidates). Servers: `docker compose pull && docker compose up -d` (migrations run with `ultimatetunes migrate` first).
-
-### Dry run
-
-Before tagging, or after changing the pipeline, run everything without publishing on any branch:
-
-```sh
-gh workflow run release.yml --ref <branch> -f dry_run=true
-gh run list --workflow release.yml --branch <branch> --limit 1
-```
-
-A dry run builds and checks the APK (unsigned when the signing secrets are not available, such as on Dependabot PRs) and the amd64 + arm64 image, keeps the APK and the notes as workflow artifacts for 7 days, and never logs in to GHCR or creates a Release. Outside `release/*` it only warns about missing notes and store changelogs. A manual run is always a dry run; publishing needs the tag push.
+5. The **Release** workflow checks that the tag matches `VERSION`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing.
+6. The same workflow sends the version to internal testing in Google Play: see [docs/google-play.md](docs/google-play.md).
+7. It also sends the source of the server and of the iPod helper, with the tag, to the public repository ([tools/release/publish_server.sh](tools/release/publish_server.sh) lists the files). There, GitHub scans the server (OWASP ZAP on the test stack, Trivy), builds the image for amd64 and arm64, signs where it came from, publishes it as `ghcr.io/alforjadigital/ultimatetunes-server:X.Y.Z` and `latest`, publishes the wheel of the helper and then points `.env.example` to the version. If a scan fails, nothing comes out: fix it in the next version.
 
 The release tools have plain bash tests: `tools/tests/run.sh`.
 
 ## Store assets
 
-`fastlane/…/images/` come from a UI test with invented artists and covers (PLAN T23), never real data. Store submission (Play, F-Droid) is out of scope for v1.
+`fastlane/…/images/` come from a UI test with invented artists and covers, never real data.

@@ -4,7 +4,7 @@
 
 One bucket per key (`auth:ip:192.0.2.10`, `auth:key:<id>`, `ytmusic:global`). Callers choose
 the limits; this module only does the arithmetic and keeps the state in `rate_limit_buckets`
-(SQLite in v1, Redis in phase 5 behind the same protocol). 100 % test coverage (CLAUDE.md).
+(SQLite in v1, Redis in phase 5 behind the same protocol). 100 % test coverage (our rules).
 
 - `hit(key, limit)` takes `cost` tokens, or refuses with the seconds until enough refill.
   A locked key is refused until the lockout ends.

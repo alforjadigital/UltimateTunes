@@ -6,7 +6,7 @@ The worker has no database (SPEC section 3), so it cannot use `SqliteRateLimiter
 in-process implementation of the same `RateLimiter` protocol (`core/ratelimit.py`), with the
 same arithmetic: token buckets, a failure count with a temporary lockout, purge by last
 activity. It runs on the clock's monotonic time. Several worker replicas would need a shared
-implementation (Redis, PLAN T26) behind the same protocol. 100 % test coverage (CLAUDE.md).
+implementation (Redis, PLAN T26) behind the same protocol. 100 % test coverage (our rules).
 
 `wait_for_token` blocks until a bucket gives a token: MusicBrainz allows one request per second
 per client (`musicbrainz:global`, `Limit(1.0, 1.0)`).

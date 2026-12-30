@@ -181,7 +181,7 @@ Notes:
   address on `internal`) for `bootstrap-admin <name>` (first admin, password on the terminal), `scan-library` and
   `canary --only catalog`; `docker compose run --rm worker canary` for the full canary, since
   only the worker has yt-dlp (`/opt/ytdlp`) and talks to `www.youtube.com`.
-- **Test stack** (`server/compose.test.yaml`): built from source (`ultimatetunes-server:test`, or the tag in `UT_TEST_IMAGE_TAG`; `tools/ci-local.sh` uses `ci-local`),
+- **Test stack** (`server/compose.test.yaml`): built from source (`ultimatetunes-server:test`, or the tag in `UT_TEST_IMAGE_TAG`),
   `UT_FAKE_YOUTUBE=true` (fake catalog and fake downloader: nothing leaves the host), a fixed
   public worker token in the environment instead of a secret, the worker only on `internal` (no
   `egress`: it needs no Internet), `internal` not pinned (several test stacks run at once),
@@ -293,7 +293,7 @@ lease gets `409 lease_lost` (the worker discards that job's work).
 
 ### Outbound (to the Internet)
 
-The only hosts the server contacts (CLAUDE.md). The api leaves through `default`, the worker
+The only hosts the server contacts (our rules). The api leaves through `default`, the worker
 (and the optional `pot-provider`) through `egress`; all need DNS.
 
 | Container | Destination | Protocol | What and when | Limits and protections |

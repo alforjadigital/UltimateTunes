@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Who may use `/admin`, and how a browser proves it (CLAUDE.md security rules, SPEC §7).
+"""Who may use `/admin`, and how a browser proves it (our rules security rules, SPEC §7).
 
 In order, for every request under `/admin`:
 1. **Network allowlist** (`AdminGate` middleware): the client address must be inside

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Injectable time (CLAUDE.md: never `time.time()`/`datetime.now()` in testable logic).
+"""Injectable time (our rules: never `time.time()`/`datetime.now()` in testable logic).
 
 Timestamps stored in the database are TEXT in the fixed-width UTC form
 `YYYY-MM-DDTHH:MM:SS.mmmZ` (contracts/db/README.md), so text order is time order.

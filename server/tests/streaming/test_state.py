@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The streaming-while-downloading state machine (100 % lines and branches, CLAUDE.md)."""
+"""The streaming-while-downloading state machine (100 % lines and branches, our rules)."""
 
 from dataclasses import replace
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Only the approved dependencies (SPEC §6) may be declared here; ask before adding anything else.
-# No Retrofit: HTTP goes through OkHttp + kotlinx-serialization (CLAUDE.md).
+# No Retrofit: HTTP goes through OkHttp + kotlinx-serialization (our rules).
 
 [versions]
 agp = "9.5.3"

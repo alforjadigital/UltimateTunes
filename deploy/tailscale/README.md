@@ -40,14 +40,13 @@ If you build on the server itself, skip the `docker save` line.
 
 ```sh
 mkdir -p ~/stacks/ultimatetunes && cd ~/stacks/ultimatetunes
-REF=master   # or the commit you built
-curl -fsSLo compose.yaml https://raw.githubusercontent.com/qtekfun/UltimateTunes/$REF/server/compose.yaml
-curl -fsSLo compose.override.yml https://raw.githubusercontent.com/qtekfun/UltimateTunes/$REF/deploy/tailscale/compose.override.yml
-curl -fsSLo .env https://raw.githubusercontent.com/qtekfun/UltimateTunes/$REF/deploy/tailscale/.env.example
+# From a copy of this repository on your computer:
+scp server/compose.yaml deploy/tailscale/compose.override.yml <server>:stacks/ultimatetunes/
+scp deploy/tailscale/.env.example <server>:stacks/ultimatetunes/.env
 head -3 compose.yaml    # must start with "# SPDX-FileCopyrightText"
 ```
 
-Download the files rather than pasting them from a terminal: a pasted code fence or a lost `#` breaks the YAML (`yaml: construct errors ... cli.named`).
+Copy the files rather than pasting them from a terminal: a pasted code fence or a lost `#` breaks the YAML (`yaml: construct errors ... cli.named`).
 
 The library folder: a new, empty folder for UltimateTunes (do not point it at a library another player manages; UltimateTunes writes `Artist/Album/NN - Title.ext` into it). The containers run as uid 10001:
 

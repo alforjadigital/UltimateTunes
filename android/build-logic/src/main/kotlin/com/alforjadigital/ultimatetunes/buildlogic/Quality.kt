@@ -22,7 +22,7 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 /**
  * Google Play Services and Play Core, Firebase, and every crash-reporting, analytics or telemetry
- * SDK: banned outright (CLAUDE.md). Group ids, matched whole or as a parent (`io.sentry` also bans
+ * SDK: banned outright (our rules). Group ids, matched whole or as a parent (`io.sentry` also bans
  * `io.sentry.android`, but `io.fabric` does not ban `io.fabric8`).
  */
 private val FORBIDDEN_GROUPS = listOf(
@@ -114,7 +114,7 @@ internal fun Project.configureQuality() {
     }
 
     // The "critical" coverage variant (debug build) of every module: :app merges them and verifies
-    // the 100 % packages of CLAUDE.md on it (koverVerifyCritical, see app/build.gradle.kts).
+    // the 100 % packages of our rules on it (koverVerifyCritical, see app/build.gradle.kts).
     extensions.configure<KoverProjectExtension> {
         currentProject {
             createVariant(CRITICAL_COVERAGE_VARIANT) {

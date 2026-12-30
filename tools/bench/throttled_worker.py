@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The production worker loop with a throttled fake download, for first-sound timing (PLAN T21).
 
-Real downloads are not allowed in tests and measurements (CLAUDE.md), so the external
+Real downloads are not allowed in tests and measurements (our rules), so the external
 first-sound run replaces only the downloader: the same claim, progress reports, streaming while
 downloading, archive and tagging as `ultimatetunes worker`, but the bytes come from a generated
 audio file (`UT_BENCH_AUDIO`: an ffmpeg tone, see docs/measurements.md; no real music) at a

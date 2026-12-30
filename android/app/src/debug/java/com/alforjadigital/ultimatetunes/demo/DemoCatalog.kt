@@ -22,7 +22,7 @@ import com.alforjadigital.ultimatetunes.core.api.model.TrackItem
 import java.time.Instant
 
 /*
- * The demo library: invented artists, albums and songs (no real names, CLAUDE.md), with covers
+ * The demo library: invented artists, albums and songs (no real names, our rules), with covers
  * drawn by DemoArtwork from the names. Debug builds only.
  */
 

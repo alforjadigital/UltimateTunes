@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fails unless every critical module has 100 % line and branch coverage (CLAUDE.md, Quality).
+"""Fails unless every critical module has 100 % line and branch coverage (our rules, Quality).
 
 The critical files are found on disk (src/ultimatetunes), so a file missing from the Cobertura
 report pytest-cov writes (reports/coverage.xml) fails too, instead of passing unnoticed. The

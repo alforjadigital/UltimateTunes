@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """TOTP (RFC 6238) and recovery codes for the optional second factor, standard library only.
 
-No TOTP dependency is approved (CLAUDE.md, SPEC §6), so the algorithm is built here on `hmac`,
+No TOTP dependency is approved (our rules, SPEC §6), so the algorithm is built here on `hmac`,
 `hashlib`, `struct` and `base64`: HOTP (RFC 4226) over a time step counter, SHA-1 (what every
 authenticator app defaults to), 6 digits, a 30 s period. `verify` checks a small window of
 steps around the clock to tolerate drift and returns the matched step so the caller can refuse

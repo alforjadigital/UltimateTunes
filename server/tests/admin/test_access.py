@@ -3,7 +3,7 @@
 """Every admin route, enumerated from the router itself (a new route is covered without
 editing this file): 403 for a user who is not an admin, 403 without a session on state changes
 (a redirect to the login form on pages), and 403 on every state change without the right CSRF
-token or from another site (CLAUDE.md security rules, PLAN T15 verification)."""
+token or from another site (our rules security rules, PLAN T15 verification)."""
 
 import re
 
