@@ -11,7 +11,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-pkg=com.qtekfun.ultimatetunes
+pkg=com.alforjadigital.ultimatetunes
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

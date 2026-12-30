@@ -28,7 +28,7 @@
 # `pot-provider` (profile `pot`) answers only the worker, over `pot`, and leaves through `egress`.
 
 x-hardening: &hardening
-  image: ghcr.io/qtekfun/ultimatetunes-server:${UT_VERSION:?set UT_VERSION}
+  image: ghcr.io/alforjadigital/ultimatetunes-server:${UT_VERSION:?set UT_VERSION}
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]

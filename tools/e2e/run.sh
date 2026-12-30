@@ -118,9 +118,9 @@ reversed=1
 adb_ -s "$DEVICE" reverse "tcp:${DEVICE_PORT}" "tcp:${PORT}"
 output="$(
   adb_ -s "$DEVICE" shell am instrument -w \
-    -e package com.qtekfun.ultimatetunes.e2e \
+    -e package com.alforjadigital.ultimatetunes.e2e \
     -e utE2eUrl "http://127.0.0.1:${DEVICE_PORT}" -e utE2eKey "$key" \
-    com.qtekfun.ultimatetunes.test/com.qtekfun.ultimatetunes.HiltTestRunner
+    com.alforjadigital.ultimatetunes.test/com.alforjadigital.ultimatetunes.HiltTestRunner
 )"
 echo "$output"
 # `am instrument` exits 0 even when tests fail: read its verdict.

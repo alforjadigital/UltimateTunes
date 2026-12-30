@@ -31,7 +31,7 @@
           cannot change the queue or read the library (SessionCallback).
         -->
         <service
-            android:name="com.qtekfun.ultimatetunes.core.player.session.PlaybackService"
+            android:name="com.alforjadigital.ultimatetunes.core.player.session.PlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
             tools:ignore="ExportedService">
@@ -43,7 +43,7 @@
         </service>
 
         <service
-            android:name="com.qtekfun.ultimatetunes.core.player.offline.OfflineDownloadService"
+            android:name="com.alforjadigital.ultimatetunes.core.player.offline.OfflineDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

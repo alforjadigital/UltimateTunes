@@ -28,9 +28,9 @@ Publishing to GHCR is paused (RELEASING.md), so build the image from a checkout 
 ```sh
 git pull
 TAG=local-$(git rev-parse --short HEAD)
-docker build -f server/Dockerfile -t ghcr.io/qtekfun/ultimatetunes-server:$TAG .
+docker build -f server/Dockerfile -t ghcr.io/alforjadigital/ultimatetunes-server:$TAG .
 # Copy it to the server (about 1 GB, compressed on the way):
-docker save ghcr.io/qtekfun/ultimatetunes-server:$TAG | gzip -1 | ssh <server> 'gunzip | docker load'
+docker save ghcr.io/alforjadigital/ultimatetunes-server:$TAG | gzip -1 | ssh <server> 'gunzip | docker load'
 echo $TAG    # goes into UT_VERSION
 ```
 
@@ -143,7 +143,7 @@ In the panel's audit log (Admin → Audit log), your actions must show your devi
 
 ```sh
 docker compose up -d      # runs the migrations first, then restarts api and worker
-docker image ls ghcr.io/qtekfun/ultimatetunes-server     # remove old tags when the new one works
+docker image ls ghcr.io/alforjadigital/ultimatetunes-server     # remove old tags when the new one works
 ```
 
 **Turning the provider off**: remove `COMPOSE_PROFILES=pot` and `UT_YTDLP_POT_PROVIDER_URL` from `.env`, then `docker compose --profile pot rm -sf pot-provider` (`--remove-orphans` does not stop a profiled service) and `docker compose up -d`.

@@ -12,7 +12,7 @@ plugins {
 }
 
 android {
-    namespace = "com.qtekfun.ultimatetunes.core.player"
+    namespace = "com.alforjadigital.ultimatetunes.core.player"
 }
 
 dependencies {

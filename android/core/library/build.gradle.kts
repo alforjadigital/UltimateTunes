@@ -11,7 +11,7 @@ plugins {
 }
 
 android {
-    namespace = "com.qtekfun.ultimatetunes.core.library"
+    namespace = "com.alforjadigital.ultimatetunes.core.library"
 }
 
 // The schema of each database version, committed so later versions can write their migrations.

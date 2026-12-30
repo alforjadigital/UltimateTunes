@@ -11,7 +11,7 @@ plugins {
 }
 
 android {
-    namespace = "com.qtekfun.ultimatetunes.core.api"
+    namespace = "com.alforjadigital.ultimatetunes.core.api"
 
     // The fake server (`FakeTunesServer`) lives in the test fixtures, so `:app` tests can use it
     // with `testImplementation(testFixtures(project(":core:api")))` and it never reaches an APK.

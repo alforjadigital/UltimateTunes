@@ -25,7 +25,7 @@ jobs:
   # Which parts a PR touches, so the expensive jobs only run when they matter (Actions minutes).
   # A push to master runs everything. Plain git, no third-party action.
   changes:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 5
     # A title or body edit re-runs nothing; a base change re-runs everything (gitleaks range).
     if: github.event.action != 'edited' || github.event.changes.base != null
@@ -61,7 +61,7 @@ jobs:
   server:
     needs: changes
     if: needs.changes.outputs.server == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 20
     defaults:
       run:
@@ -99,7 +99,7 @@ jobs:
     if: needs.changes.outputs.ipod == 'true'
     # The iPod helper (ipod/): ruff, mypy, pytest with 100 % coverage, bandit, pip-audit
     # (see ipod/Makefile), and a wheel build that must install and run from a clean venv.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 15
     defaults:
       run:
@@ -139,7 +139,7 @@ jobs:
     if: needs.changes.outputs.server == 'true'
     # The OpenAPI files validate, every migration applies on SQLite and on PostgreSQL
     # (portable SQL, SPEC §3), and the app answers its contracts (schemathesis).
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 20
     services:
       postgres:
@@ -174,7 +174,7 @@ jobs:
     # refreshes android/gradle/verification-metadata.xml.
     needs: changes
     if: github.actor != 'dependabot[bot]' && needs.changes.outputs.android == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 40
     defaults:
       run:
@@ -224,7 +224,7 @@ jobs:
     # Builds the image, scans it, and runs the test stack (fake YouTube) end to end.
     needs: changes
     if: needs.changes.outputs.server == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -253,7 +253,7 @@ jobs:
     needs: changes
     # Always run (also if `changes` fails), except for a title-only edit that skipped it.
     if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -284,12 +284,17 @@ jobs:
     if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
     # Store text limits on every PR; on a release PR (branch release/*), also requires the
     # en-US and es-ES changelogs for the versionCode of VERSION. See RELEASING.md.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The iPod installer needs it, and our own runner brings 3.12.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
 
       - name: Test the release tools
         run: tools/tests/run.sh
@@ -308,7 +313,7 @@ jobs:
   apk-security:
     needs: android
     if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
