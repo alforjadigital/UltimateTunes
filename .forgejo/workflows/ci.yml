@@ -24,6 +24,9 @@ env:
 jobs:
   server:
     runs-on: ubuntu-latest
+    # The Debian of server/Dockerfile: the tests need its ffmpeg.
+    container:
+      image: node:22-trixie@sha256:797b650165d4bcb42a5b09cf1322cd75269a46d9aa4c7dcfae4442f30b0380ea
     timeout-minutes: 30
     defaults:
       run:
@@ -38,13 +41,21 @@ jobs:
           enable-cache: false
 
       - name: System packages
-        run: apt-get update && apt-get install -y --no-install-recommends ffmpeg make
+        run: apt-get update && apt-get install -y --no-install-recommends eatmydata ffmpeg make
 
       - name: Install
         run: ../tools/ci/as-user.sh uv sync --locked
 
       - name: Check
         run: ../tools/ci/as-user.sh make check
+
+      # The finished image is scanned where it is built, before it is published (RELEASING.md).
+      - name: Known vulnerabilities in the image the server starts from
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          tools/ci/install-tools.sh grype
+          tools/security/scan-image.sh
 
       - name: Upload reports
         if: failure()
@@ -70,11 +81,14 @@ jobs:
         with:
           enable-cache: false
 
+      - name: System packages
+        run: apt-get update && apt-get install -y --no-install-recommends eatmydata
+
       - name: Install
-        run: uv sync --locked
+        run: ../tools/ci/as-user.sh uv sync --locked
 
       - name: Check
-        run: make check
+        run: ../tools/ci/as-user.sh make check
 
       - name: Build and smoke test the wheel
         run: |
@@ -88,6 +102,9 @@ jobs:
   contracts:
     needs: server
     runs-on: ubuntu-latest
+    # The Debian of server/Dockerfile: the tests need its ffmpeg.
+    container:
+      image: node:22-trixie@sha256:797b650165d4bcb42a5b09cf1322cd75269a46d9aa4c7dcfae4442f30b0380ea
     timeout-minutes: 30
     services:
       postgres:
@@ -111,7 +128,7 @@ jobs:
           enable-cache: false
 
       - name: System packages
-        run: apt-get update && apt-get install -y --no-install-recommends ffmpeg make
+        run: apt-get update && apt-get install -y --no-install-recommends eatmydata ffmpeg make
 
       - name: Contracts
         env:

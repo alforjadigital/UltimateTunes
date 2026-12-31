@@ -11,4 +11,9 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 chown -R node: "$root"
 # The Android build adds the packages it misses to the SDK.
 [ -z "${ANDROID_HOME:-}" ] || chown -R node: "$ANDROID_HOME"
-exec runuser -u node -- env -u UV_CACHE_DIR HOME=/home/node "$@"
+# What setup-uv sets points to the home of root.
+for name in "${!UV_@}"; do unset "$name"; done
+# The tests make thousands of small databases, and the disk of the runners is slow: with eatmydata nothing waits
+# until it is on the disk. What they check stays the same.
+if command -v eatmydata > /dev/null; then set -- eatmydata "$@"; fi
+exec runuser -u node -- env HOME=/home/node "$@"

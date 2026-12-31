@@ -14,7 +14,7 @@
 
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS build
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -33,7 +33,7 @@ RUN uv sync --locked --no-dev --no-editable
 # `yt-dlp` line of yt-dlp's signed SHA2-256SUMS. The bgutil plugin has no upstream checksum: its
 # SHA-256 was taken from the release zip, whose files were compared with the tag's sources
 # (D13). BGUTIL_VERSION must equal the pot-provider image tag in compose.yaml (a test checks it).
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS tools
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS tools
 ARG TARGETARCH
 ARG DENO_VERSION=2.9.7
 ARG DENO_SHA256_AMD64=c6527f24f4b16031d3ae4fa9f658d5f11534c8d84ce7dc8502420280919c3490
@@ -52,12 +52,12 @@ RUN sh /tools/tools.sh
 
 # What the web page needs to sync an iPod from the browser: the pinned Pyodide release (MPL-2.0,
 # checked against its SHA-256) and our sync package (server/docker/ipod_web.py).
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS ipod-web
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS ipod-web
 COPY server/docker/fetch.py server/docker/ipod_web.py /tools/
 COPY ipod/src/ultimatetunes_ipod /src/ultimatetunes_ipod
 RUN python -I /tools/ipod_web.py /out /src/ultimatetunes_ipod
 
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 # ffmpeg: ReplayGain and the M4A faststart remux (T09). gpgv: yt-dlp update signatures (T08).
 # pip is not needed at runtime (the venv is complete) and carries its own vendored libraries.
 # `upgrade` takes the Debian security fixes published after the base image was built.

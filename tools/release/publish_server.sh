@@ -29,7 +29,9 @@ FILES=(
   server/pyproject.toml
   server/src
   server/uv.lock
+  tools/ci/install-tools.sh
   tools/install-ipod.sh
+  tools/security/scan-image.sh
   tools/zap
   tools/zap-baseline.sh
 )

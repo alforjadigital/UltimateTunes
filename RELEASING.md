@@ -47,7 +47,7 @@ gh repo deploy-key add server-repo.pub -R alforjadigital/ultimatetunes-server --
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
 5. The **Release** workflow checks that the tag matches `VERSION`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing.
-6. It also sends the source of the server and of the iPod helper, with the tag, to the public repository ([tools/release/publish_server.sh](tools/release/publish_server.sh) lists the files). There, GitHub scans the server (OWASP ZAP on the test stack, Trivy), builds the image for amd64 and arm64, signs where it came from, publishes it as `ghcr.io/alforjadigital/ultimatetunes-server:X.Y.Z` and `latest`, publishes the wheel of the helper and then points `.env.example` to the version. If a scan fails, nothing comes out: fix it in the next version.
+6. It also sends the source of the server and of the iPod helper, with the tag, to the public repository ([tools/release/publish_server.sh](tools/release/publish_server.sh) lists the files). There, GitHub scans the server (OWASP ZAP on the test stack, Trivy, Grype), builds the image for amd64 and arm64, signs where it came from, publishes it as `ghcr.io/alforjadigital/ultimatetunes-server:X.Y.Z` and `latest`, publishes the wheel of the helper and then points `.env.example` to the version. If a scan fails, nothing comes out: fix it in the next version.
 
 The release tools have plain bash tests: `tools/tests/run.sh`.
 

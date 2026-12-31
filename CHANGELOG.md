@@ -22,6 +22,9 @@ First version that is not a release candidate. The app and the server are those 
 - The installer of the iPod helper takes it from that repository: the old address no longer works.
 - From now on versions are plain `X.Y.Z`, without release candidates.
 
+### Security
+- The server image has Python 3.13.18, which fixes CVE-2026-115557 (critical), and it is also scanned with Grype before it is published.
+
 ## [1.0.0-rc.37] - 2026-12-29
 
 ### Changed
