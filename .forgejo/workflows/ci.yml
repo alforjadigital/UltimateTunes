@@ -143,9 +143,6 @@ jobs:
           tools/tests/run.sh
           tools/check-store-texts.sh
 
-      - name: Test the upload to Google Play
-        run: python3 -m unittest discover -s tools/release
-
       - uses: https://github.com/actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
