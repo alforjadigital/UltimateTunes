@@ -9,6 +9,9 @@ All notable changes to UltimateTunes (server and app share one version). Written
 
 ## [Unreleased]
 
+### Added
+- A link to the source code, in Settings. The code is public again.
+
 ## [1.0.0] - 2026-12-30
 
 First version that is not a release candidate. The app and the server are those of 1.0.0-rc.37; the sections below tell how they got here.
