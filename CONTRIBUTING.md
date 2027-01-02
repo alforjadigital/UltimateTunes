@@ -37,9 +37,9 @@ Thanks for helping! A few rules keep UltimateTunes free, safe and easy to review
 
 ## Dependencies
 
-Renovate keeps versions up to date; do not bump them by hand. Regenerate `server/uv.lock` with `uv lock` and `android/gradle/verification-metadata.xml` from a clean Gradle home.
+Dependabot keeps versions up to date; do not bump them by hand. Regenerate `server/uv.lock` with `uv lock` and `android/gradle/verification-metadata.xml` from a clean Gradle home.
 
-Android Lint runs with warnings as errors, including its network-backed version checks (`NewerVersionAvailable`, `AndroidGradlePluginVersion`, `GradleDependency`). When a new Gradle, AGP, Kotlin or library release comes out, `./gradlew check` can start failing on a branch nobody changed. That is expected: the matching Renovate PR fixes it, so merge (or rebase onto) that PR. Do not disable these checks or add them to a baseline.
+Android Lint runs with warnings as errors, including its network-backed version checks (`NewerVersionAvailable`, `AndroidGradlePluginVersion`, `GradleDependency`). When a new Gradle, AGP, Kotlin or library release comes out, `./gradlew check` can start failing on a branch nobody changed. That is expected: the matching Dependabot PR fixes it, so merge (or rebase onto) that PR. Do not disable these checks or add them to a baseline.
 
 ## Quality gates
 

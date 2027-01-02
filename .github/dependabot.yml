@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 UltimateTunes contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+version: 2
+updates:
+  # android/build-logic (an included build) has no versions of its own: it reads the main build's
+  # catalog, android/gradle/libs.versions.toml, so this entry updates it too.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
+    groups:
+      gradle:
+        patterns: ["*"]
+    commit-message:
+      prefix: build
+
+  # Daily, because yt-dlp and ytmusicapi follow YouTube's changes; they get their own PRs.
+  - package-ecosystem: uv
+    directory: /server
+    schedule:
+      interval: daily
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
+    groups:
+      python:
+        patterns: ["*"]
+        exclude-patterns: ["yt-dlp", "ytmusicapi"]
+    commit-message:
+      prefix: build
+
+  # The Dockerfile lives in server/ (CI builds it with the repository root as context).
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
