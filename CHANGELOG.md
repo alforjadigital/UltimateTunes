@@ -9,8 +9,13 @@ All notable changes to UltimateTunes (server and app share one version). Written
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-02
+
 ### Added
 - A link to the source code, in Settings. The code is public again.
+
+### Fixed
+- The server image and the iPod helper of 1.0.0 were published without one of their files, so the iPod sync could not start. The source is now sent whole, and the helper is tried before the image comes out.
 
 ## [1.0.0] - 2026-12-30
 

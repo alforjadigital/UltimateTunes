@@ -1,0 +1,1 @@
+Enlace al código fuente en Ajustes. En el servidor, la sincronización con el iPod vuelve a funcionar.
