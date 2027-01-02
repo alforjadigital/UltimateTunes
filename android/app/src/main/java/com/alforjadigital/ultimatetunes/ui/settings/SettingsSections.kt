@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -231,6 +232,8 @@ internal fun folderName(uri: String): String {
     return document.substringAfter(':', document).ifEmpty { document }
 }
 
+private const val SOURCE_URL = "https://github.com/alforjadigital/UltimateTunes"
+
 @Composable
 internal fun AboutSection() {
     val context = LocalContext.current
@@ -251,6 +254,12 @@ internal fun AboutSection() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Dimens.ScreenMargin, vertical = Dimens.SpaceS)
         )
+        val browser = LocalUriHandler.current
+        TextButton(
+            // A phone may have no browser: then there is nothing to open.
+            onClick = { runCatching { browser.openUri(SOURCE_URL) } },
+            modifier = Modifier.padding(horizontal = Dimens.SpaceS)
+        ) { Text(stringResource(R.string.source_code)) }
     }
 }
 
