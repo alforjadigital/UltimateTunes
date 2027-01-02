@@ -257,7 +257,7 @@ internal fun AboutSection() {
         val browser = LocalUriHandler.current
         TextButton(
             // A phone may have no browser: then there is nothing to open.
-            onClick = { runCatching { browser.openUri(SOURCE_URL) } },
+            onClick = { val _ = runCatching { browser.openUri(SOURCE_URL) } },
             modifier = Modifier.padding(horizontal = Dimens.SpaceS)
         ) { Text(stringResource(R.string.source_code)) }
     }
