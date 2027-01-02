@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Runs imports in the background, inside the api process (RF-08).
 
-Mechanism (stateless api, CLAUDE.md): everything an import needs lives in the database
+Mechanism (stateless api, our rules): everything an import needs lives in the database
 (`imports`, `import_items`), so any api process can run or resume it. `POST /ut/v1/imports`
 stores the import (file imports with all their items) and schedules `run` as a response
 background task; `run` goes through the shared `InFlight` registry under `import:<id>`, so one

@@ -1,0 +1,1 @@
+First version that is not a release candidate, published from our own server. The app does not change: it is the one of 1.0.0-rc.37, with the new package name and Android Auto.

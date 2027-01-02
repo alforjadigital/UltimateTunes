@@ -7,7 +7,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      The network, only to reach the user's own UltimateTunes server (CLAUDE.md), over HTTPS in
+      The network, only to reach the user's own UltimateTunes server (our rules), over HTTPS in
       release builds (the network security config refuses cleartext). Nothing else is contacted:
       no analytics, no telemetry, no other host.
     -->

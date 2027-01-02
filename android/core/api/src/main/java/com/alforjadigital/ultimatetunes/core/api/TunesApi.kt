@@ -40,7 +40,7 @@ import okhttp3.HttpUrl
 
 /**
  * Everything the app asks the UltimateTunes server, over the `/ut/v1` API and the OpenSubsonic
- * subset (`/rest`, always JSON). The only way the UI reaches the network (CLAUDE.md).
+ * subset (`/rest`, always JSON). The only way the UI reaches the network (our rules).
  *
  * Every call reads the current [ServerConfig] and authenticates with its API key; without one it
  * returns [TunesResult.NotConfigured]. The two exceptions are [serverInfo] and [createKey], which

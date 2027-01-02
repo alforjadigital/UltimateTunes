@@ -26,21 +26,21 @@ fixture() {
 check() { UT_REPO_ROOT="$1" "$TOOLS/check-store-texts.sh" "${@:2}"; }
 repeat() { python3 -c 'import sys; print(sys.argv[1] * int(sys.argv[2]), end="")' "$1" "$2"; }
 
-r=$(fixture 0.0.1-rc.1 101 ok)
+r=$(fixture 0.0.1 199 ok)
 expect_out "valid tree" "" check "$r"
-expect_out "valid release (0.0.1-rc.1 -> 101.txt)" "" check "$r" --release
+expect_out "valid release (0.0.1 -> 199.txt)" "" check "$r" --release
 expect_fail "unknown option" "usage" check "$r" --relase
 
-r=$(fixture 0.0.1-rc.1 100 wrongcode)
+r=$(fixture 0.0.1 100 wrongcode)
 expect_out "wrong code is fine outside a release" "" check "$r"
-expect_fail "release needs <versionCode>.txt" "changelogs/101.txt" check "$r" --release
+expect_fail "release needs <versionCode>.txt" "changelogs/199.txt" check "$r" --release
 
-r=$(fixture 0.0.1-rc.1 101 blank)
-printf ' \n\n' > "$r/fastlane/metadata/android/es-ES/changelogs/101.txt"
-expect_fail "blank release changelog" "es-ES/changelogs/101.txt" check "$r" --release
+r=$(fixture 0.0.1 199 blank)
+printf ' \n\n' > "$r/fastlane/metadata/android/es-ES/changelogs/199.txt"
+expect_fail "blank release changelog" "es-ES/changelogs/199.txt" check "$r" --release
 
-r=$(fixture 1.0.0-rc.99 101 badversion)
-expect_fail "invalid VERSION in a release" "rc must be 1..98" check "$r" --release
+r=$(fixture 1.0.0-rc.1 199 badversion)
+expect_fail "invalid VERSION in a release" "bad version" check "$r" --release
 
 r=$(fixture 0.0.1 199 limits)
 repeat a 50 > "$r/fastlane/metadata/android/en-US/title.txt"

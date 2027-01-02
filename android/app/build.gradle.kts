@@ -13,7 +13,7 @@ plugins {
 }
 
 /**
- * One version for the whole repository: the root `VERSION` file (SemVer, optionally `-rc.N`),
+ * One version for the whole repository: the root `VERSION` file (SemVer),
  * changed only in a release PR (RELEASING.md). The version code is derived from it
  * (`versionCodeOf` in build-logic, same formula as tools/version-code.sh).
  */
@@ -22,9 +22,6 @@ val appVersion: String = providers
     .asText
     .get()
     .trim()
-
-/** Release signing from the environment (CI secrets); without it the release APK is unsigned. */
-val releaseKeystore: String? = providers.environmentVariable("UT_KEYSTORE_FILE").orNull
 
 android {
     namespace = "com.alforjadigital.ultimatetunes"
@@ -36,20 +33,9 @@ android {
         testInstrumentationRunner = "com.alforjadigital.ultimatetunes.HiltTestRunner"
     }
 
-    signingConfigs {
-        if (releaseKeystore != null) {
-            create("release") {
-                storeFile = file(releaseKeystore)
-                storePassword = providers.environmentVariable("UT_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("UT_KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("UT_KEY_PASSWORD").orNull
-            }
-        }
-    }
-
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            // Never signed by Gradle: the release workflow signs in a job of its own.
             // The git commit is not part of the APK: a build from a source tarball must match.
             vcsInfo.include = false
             isMinifyEnabled = true
@@ -67,13 +53,13 @@ android {
     }
 }
 
-// Coverage policy (CLAUDE.md): >= 85 % (lines) over the :core modules and the view models.
+// Coverage policy (our rules): >= 85 % (lines) over the :core modules and the view models.
 // Generated code and pure Compose UI are excluded.
 val coveredPackages = listOf("com.alforjadigital.ultimatetunes.core")
 val coveredClasses = listOf("*ViewModel")
 
 /**
- * The client-side 100 % areas of CLAUDE.md, as packages: the cache policy and the queue prefetch
+ * The client-side 100 % areas of our rules, as packages: the cache policy and the queue prefetch
  * planner (PLAN T17), and the rules of the queue of offline changes (PLAN T35). Each must reach
  * 100 % of lines and branches (`koverVerifyCritical`, part of `check`). A package with no classes
  * yet passes, so the gate is in place before the code.

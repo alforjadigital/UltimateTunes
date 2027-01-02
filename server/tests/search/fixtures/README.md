@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 Decoded ytmusicapi 1.12.3 responses in the shapes recorded by spike T03b
 (`docs/spikes/T03b.md`, "Fixture guidance"), trimmed the same way (no feedback tokens, one
-thumbnail size where the shape allows). Names, ids and URLs are **invented** (CLAUDE.md: no
+thumbnail size where the shape allows). Names, ids and URLs are **invented** (our rules: no
 real data in tests), in the real id formats. Each file adds the edge cases seen in the spike:
 artists without a channel id, unavailable entries, non-song items in results, the `gstatic`
 placeholder avatar, and string vs integer years.

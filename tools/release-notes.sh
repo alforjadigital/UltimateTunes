@@ -5,9 +5,9 @@
 # Prints the notes of one version from CHANGELOG.md: the lines under `## [X.Y.Z] - YYYY-MM-DD`
 # up to the next `## [` heading, without leading and trailing blank lines. Fails when the
 # section is missing or empty. Used by the Release workflow; tested by tools/tests/.
-#   tools/release-notes.sh X.Y.Z[-rc.N] [CHANGELOG.md]
+#   tools/release-notes.sh X.Y.Z [CHANGELOG.md]
 set -euo pipefail
-version=${1:?usage: tools/release-notes.sh X.Y.Z[-rc.N] [CHANGELOG.md]}
+version=${1:?usage: tools/release-notes.sh X.Y.Z [CHANGELOG.md]}
 changelog=${2:-"$(dirname "$0")/../CHANGELOG.md"}
 
 # Literal comparison (index), so the dots of the version are not regex wildcards.

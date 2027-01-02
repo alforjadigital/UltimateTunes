@@ -5,14 +5,14 @@
 
 What the owner asked for: recommendations "based on what I listen to, from public platform
 lists, national radios, etc." This document lays out the options, flags which ones would need a
-**new outbound host or dependency** (forbidden until the owner approves, CLAUDE.md), and records
+**new outbound host or dependency** (forbidden until the owner approves, our rules), and records
 what is **implemented now** versus what stays a **ready-to-approve proposal**.
 
-Hard rules this design keeps (CLAUDE.md, SPEC §6):
+Hard rules this design keeps (our rules, SPEC §6):
 
 - The Android app talks only to the user's server. The **server** is the one that fetches any
   external info; a new outbound host is added only with the owner's approval and only after its
-  data license and API terms are verified (each host is added to CLAUDE.md and `docs/architecture.md`).
+  data license and API terms are verified (each host is added to our rules and `docs/architecture.md`).
 - No telemetry, no analytics, no non-free data source, and the user's listening history never
   leaves the server — external lookups use only public, anonymous identifiers.
 

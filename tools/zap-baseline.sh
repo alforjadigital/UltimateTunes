@@ -15,8 +15,8 @@
 # scan could not run. The stack is always removed afterwards.
 set -uo pipefail
 
-# zaproxy/zap-stable 2.17.0 (multi-arch index digest). Bump the digest and the version together.
-ZAP_IMAGE=zaproxy/zap-stable@sha256:7aaa659b0d43078febd82e29bad112285c370727e86ab8340444220e17d9f0d2
+# Renovate keeps it up to date, digest included.
+ZAP_IMAGE=zaproxy/zap-stable:2.17.0@sha256:7aaa659b0d43078febd82e29bad112285c370727e86ab8340444220e17d9f0d2
 SPIDER_MINUTES=${ZAP_SPIDER_MINUTES:-2}
 
 cd "$(git rev-parse --show-toplevel)"

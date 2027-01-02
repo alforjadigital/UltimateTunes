@@ -40,7 +40,7 @@ def test_found_record_and_request_etiquette(lrclib: respx.MockRouter) -> None:
     assert request.url.host == "lrclib.net"
     assert request.url.scheme == "https"
     assert request.headers["user-agent"] == USER_AGENT
-    assert "github.com/qtekfun/UltimateTunes" in USER_AGENT
+    assert "github.com/alforjadigital/ultimatetunes-server" in USER_AGENT
     assert USER_AGENT.startswith("UltimateTunes/")
     assert dict(request.url.params) == {
         "track_name": "Lighthouse Keeper",

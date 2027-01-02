@@ -49,7 +49,7 @@ SUMS = "SHA2-256SUMS"
 SIGNATURE = "SHA2-256SUMS.sig"
 REPOS = {"stable": "yt-dlp/yt-dlp", "nightly": "yt-dlp/yt-dlp-nightly-builds"}
 TAG = re.compile(r"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$")
-# CLAUDE.md: the only hosts the server contacts for yt-dlp updates.
+# our rules: the only hosts the server contacts for yt-dlp updates.
 ALLOWED_HOSTS = frozenset(
     {
         "api.github.com",

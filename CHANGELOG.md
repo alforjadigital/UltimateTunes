@@ -9,6 +9,22 @@ All notable changes to UltimateTunes (server and app share one version). Written
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+First version that is not a release candidate. The app and the server are those of 1.0.0-rc.37; the sections below tell how they got here.
+
+- **Server**: the OpenSubsonic API over your own library, which fetches from YouTube Music what it does not have yet and streams it while it downloads. Web player, admin panel, per-device keys, radio, synced lyrics, playlist import and podcasts.
+- **App**: everything it plays stays on the phone to save mobile data, with downloads, radio, lyrics and Android Auto.
+- **iPod**: sync of an iPod nano 6 or 7 from the browser or with a small helper.
+
+### Changed
+- Built, signed and published from the project's own server. GitHub builds the server image and the iPod helper in the public repository [ultimatetunes-server](https://github.com/alforjadigital/ultimatetunes-server), which now has their source too.
+- The installer of the iPod helper takes it from that repository: the old address no longer works.
+- From now on versions are plain `X.Y.Z`, without release candidates.
+
+### Security
+- The server image has Python 3.13.18, which fixes CVE-2026-115557 (critical), and it is also scanned with Grype before it is published.
+
 ## [1.0.0-rc.37] - 2026-12-29
 
 ### Changed

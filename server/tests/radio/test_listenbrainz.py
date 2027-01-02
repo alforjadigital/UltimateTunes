@@ -72,7 +72,7 @@ async def test_success_sends_user_agent_and_paces(web: respx.MockRouter) -> None
     assert first == second
     request = route.calls[0].request
     assert request.headers["user-agent"] == USER_AGENT
-    assert "github.com/qtekfun/UltimateTunes" in USER_AGENT
+    assert "github.com/alforjadigital/ultimatetunes-server" in USER_AGENT
     assert request.url.host == "api.listenbrainz.org"
     assert sleeper.slept == [1]  # one request per second
 

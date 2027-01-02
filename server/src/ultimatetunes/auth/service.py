@@ -108,7 +108,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 # Where a client learns how to get an API key (contracts/errors.md: `helpUrl` of 42 and 44).
-HELP_URL = "https://github.com/qtekfun/UltimateTunes#api-keys"
+HELP_URL = "https://github.com/alforjadigital/ultimatetunes-server#api-keys"
 # `last_used_at`/`last_used_ip` are written at most this often per key (one write per request
 # would serialize every request on the single SQLite writer).
 TOUCH_EVERY_S = 60

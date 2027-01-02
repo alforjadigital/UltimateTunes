@@ -8,7 +8,7 @@ artist's most-listened recordings across the MetaBrainz community (CC0 data). Th
 caller's listening history, so nothing private leaves the server (SPEC §11, MetaBrainz social
 contract — public-domain/CC0 data, non-commercial self-hosted use allowed).
 
-Safety (CLAUDE.md), like `tagging/musicbrainz.py` and `library/covers.py`:
+Safety (our rules), like `tagging/musicbrainz.py` and `library/covers.py`:
 - HTTPS to the exact host `api.listenbrainz.org`; the host is constant, never client input
   (no SSRF). Redirects are not followed; `trust_env=False`; no credentials.
 - The artist id must match the MusicBrainz UUID shape before any request.
@@ -38,7 +38,7 @@ log = logging.getLogger(__name__)
 TOP_RECORDINGS_URL = (
     "https://api.listenbrainz.org/1/popularity/top-recordings-for-artist/{artist_mbid}"
 )
-USER_AGENT = f"UltimateTunes/{__version__} ( https://github.com/qtekfun/UltimateTunes )"
+USER_AGENT = f"UltimateTunes/{__version__} (https://github.com/alforjadigital/ultimatetunes-server)"
 RATE_KEY = "listenbrainz:global"
 ONE_PER_SECOND = Limit(rate_per_s=1.0, burst=1.0)
 # A list of popular recordings fits in well under this.

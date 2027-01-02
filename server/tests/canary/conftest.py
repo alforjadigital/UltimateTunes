@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fixtures of the canary tests: fakes only (CLAUDE.md: never a real download or network)."""
+"""Fixtures of the canary tests: fakes only (our rules: never a real download or network)."""
 
 from collections.abc import Awaitable, Callable
 from pathlib import Path

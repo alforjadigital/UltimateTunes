@@ -4,7 +4,7 @@
 
 The target lives in the runtime `settings` table: a kind (`ntfy`: plain text with a `Title`
 header, as ntfy topics expect; `webhook`: a small JSON document) and an **https** URL without
-credentials in it. It is the only outbound host the panel ever contacts (CLAUDE.md), with no
+credentials in it. It is the only outbound host the panel ever contacts (our rules), with no
 redirects followed and a short timeout. A host name is resolved again right before each send,
 and the send is refused when any address it resolves to is loopback, link-local, unspecified
 or multicast (audit L6: a public name pointing at the server itself or at cloud metadata);

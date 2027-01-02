@@ -5,64 +5,26 @@ name: CI
 
 on:
   pull_request:
-    # "edited" too: changing a PR's base changes the range gitleaks scans.
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [master]
   # A vulnerability can be published without a change here.
   schedule:
     - cron: "44 4 * * 5"
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
-concurrency:
-  # A title/body-only edit gets its own group, so it never cancels a real run.
-  group: ci-${{ github.ref }}${{ github.event.action == 'edited' && github.event.changes.base == null && format('-edit-{0}', github.run_id) || '' }}
-  cancel-in-progress: true
-
 jobs:
-  # Which parts a PR touches, so the expensive jobs only run when they matter (Actions minutes).
-  # A push to master runs everything. Plain git, no third-party action.
-  changes:
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 5
-    # A title or body edit re-runs nothing; a base change re-runs everything (gitleaks range).
-    if: github.event.action != 'edited' || github.event.changes.base != null
-    outputs:
-      server: ${{ steps.diff.outputs.server }}
-      android: ${{ steps.diff.outputs.android }}
-      ipod: ${{ steps.diff.outputs.ipod }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ "$EVENT" != pull_request ]]; then
-            echo "server=true" >> "$GITHUB_OUTPUT"; echo "android=true" >> "$GITHUB_OUTPUT"; echo "ipod=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          files=$(git diff --no-renames --name-only "$BASE...$HEAD")
-          printf '%s\n' "$files"
-          # Shared files (workflows, tools, VERSION) run both sides.
-          shared='^(\.github/|VERSION$|tools/|\.gitleaks)'
-          if grep -qE "^(server/|contracts/|\.dockerignore$)|$shared" <<<"$files"; then s=true; else s=false; fi
-          if grep -qE "^(android/|contracts/openapi/)|$shared" <<<"$files"; then a=true; else a=false; fi
-          # The iPod helper reads VERSION and shares nothing else with the server.
-          if grep -qE "^ipod/|$shared" <<<"$files"; then i=true; else i=false; fi
-          echo "server=$s" >> "$GITHUB_OUTPUT"; echo "android=$a" >> "$GITHUB_OUTPUT"; echo "ipod=$i" >> "$GITHUB_OUTPUT"
-
   server:
-    needs: changes
-    if: needs.changes.outputs.server == 'true'
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    # The Debian of server/Dockerfile: the tests need its ffmpeg.
+    container:
+      image: node:22-trixie@sha256:797b650165d4bcb42a5b09cf1322cd75269a46d9aa4c7dcfae4442f30b0380ea
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: server
@@ -73,18 +35,24 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          working-directory: server
+          enable-cache: false
 
-      # ffmpeg for the tagging golden tests (remux, ReplayGain; PLAN T09).
       - name: System packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        run: apt-get update && apt-get install -y --no-install-recommends eatmydata ffmpeg make
 
       - name: Install
-        run: uv sync --locked
+        run: ../tools/ci/as-user.sh uv sync --locked
 
-      # ruff, mypy, pytest with coverage thresholds, bandit, pip-audit (see server/Makefile).
       - name: Check
-        run: make check
+        run: ../tools/ci/as-user.sh make check
+
+      # The finished image is scanned where it is built, before it is published (RELEASING.md).
+      - name: Known vulnerabilities in the image the server starts from
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          tools/ci/install-tools.sh grype
+          tools/security/scan-image.sh
 
       - name: Upload reports
         if: failure()
@@ -92,15 +60,12 @@ jobs:
         with:
           name: server-reports
           path: server/reports/
+          if-no-files-found: ignore
           retention-days: 14
 
   ipod:
-    needs: changes
-    if: needs.changes.outputs.ipod == 'true'
-    # The iPod helper (ipod/): ruff, mypy, pytest with 100 % coverage, bandit, pip-audit
-    # (see ipod/Makefile), and a wheel build that must install and run from a clean venv.
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: ipod
@@ -111,43 +76,40 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          working-directory: ipod
+          enable-cache: false
+
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends eatmydata
 
       - name: Install
-        run: uv sync --locked
+        run: ../tools/ci/as-user.sh uv sync --locked
 
       - name: Check
-        run: make check
+        run: ../tools/ci/as-user.sh make check
 
       - name: Build and smoke test the wheel
         run: |
-          uv build --wheel --out-dir "$RUNNER_TEMP/wheel"
-          uv venv "$RUNNER_TEMP/smoke"
-          uv pip install --python "$RUNNER_TEMP/smoke" "$RUNNER_TEMP"/wheel/*.whl
-          "$RUNNER_TEMP/smoke/bin/ultimatetunes-ipod" --help
+          work=$(mktemp -d)
+          uv build --wheel --out-dir "$work/wheel"
+          uv venv "$work/smoke"
+          uv pip install --python "$work/smoke" "$work"/wheel/*.whl
+          "$work/smoke/bin/ultimatetunes-ipod" --help
 
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ipod-reports
-          path: ipod/reports/
-          retention-days: 14
-
+  # Every migration on SQLite and on PostgreSQL, and the server against its OpenAPI files.
   contracts:
-    needs: changes
-    if: needs.changes.outputs.server == 'true'
-    # The OpenAPI files validate, every migration applies on SQLite and on PostgreSQL
-    # (portable SQL, SPEC §3), and the app answers its contracts (schemathesis).
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 20
+    needs: server
+    runs-on: ubuntu-latest
+    # The Debian of server/Dockerfile: the tests need its ffmpeg.
+    container:
+      image: node:22-trixie@sha256:797b650165d4bcb42a5b09cf1322cd75269a46d9aa4c7dcfae4442f30b0380ea
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17
         env:
+          # Only for this job.
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: ultimatetunes
-        ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
@@ -160,46 +122,62 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          working-directory: server
+          enable-cache: false
+
+      - name: System packages
+        run: apt-get update && apt-get install -y --no-install-recommends eatmydata ffmpeg make
 
       - name: Contracts
         env:
-          UT_TEST_POSTGRES_URL: postgresql://postgres:ci@localhost:5432/ultimatetunes
+          UT_TEST_POSTGRES_URL: postgresql://postgres:ci@postgres:5432/ultimatetunes
         run: |
-          uv sync --locked
-          make contracts
+          ../tools/ci/as-user.sh uv sync --locked
+          ../tools/ci/as-user.sh make contracts
 
-  android:
-    # Dependabot PRs are built by dependabot-verification.yml, which first
-    # refreshes android/gradle/verification-metadata.xml.
-    needs: changes
-    if: github.actor != 'dependabot[bot]' && needs.changes.outputs.android == 'true'
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: android
+  check:
+    # One heavy job at a time: two do not fit in the memory of the machine.
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Lint the workflows and the scripts of the CI
+        run: |
+          tools/ci/install-tools.sh actionlint
+          actionlint -color
+
+      # The iPod installer needs it, and the machine brings 3.12.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Test the release tools and check the store texts
+        run: |
+          tools/tests/run.sh
+          tools/check-store-texts.sh
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
 
-      # Also validates the Gradle wrapper checksum.
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Android SDK
+        run: tools/ci/install-android-sdk.sh
 
       - name: Check and build
+        working-directory: android
         run: ./gradlew check assembleDebug
 
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-reports
+          name: reports
           path: |
             android/app/build/reports/
             android/core/*/build/reports/
@@ -207,113 +185,24 @@ jobs:
           retention-days: 14
 
       - name: Release APK and its libraries, for the apk-security job
+        working-directory: android
         run: |
           ./gradlew assembleRelease
-          mkdir -p build/scan
-          ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/scan/dependencies.txt
-          cp app/build/outputs/apk/release/app-release*.apk build/scan/app.apk
+          mkdir -p ../build/scan
+          ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > ../build/scan/dependencies.txt
+          cp app/build/outputs/apk/release/app-release*.apk ../build/scan/app.apk
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk-to-scan
-          path: android/build/scan/
+          path: build/scan/
           if-no-files-found: error
           retention-days: 3
 
-  docker:
-    # Builds the image, scans it, and runs the test stack (fake YouTube) end to end.
-    needs: changes
-    if: needs.changes.outputs.server == 'true'
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build
-        run: docker build -f server/Dockerfile -t ultimatetunes-server:ci .
-
-      - name: Scan the image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: ultimatetunes-server:ci
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
-
-      - name: Smoke test the stack
-        run: |
-          docker compose -f server/compose.test.yaml up -d --wait
-          curl -fsS http://localhost:8044/healthz
-          curl -fsS http://localhost:8044/readyz
-          docker compose -f server/compose.test.yaml down -v
-
-  secrets:
-    needs: changes
-    # Always run (also if `changes` fails), except for a title-only edit that skipped it.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      # fetch-depth 0 fetches every branch, and gitleaks' default (`git log --all`) would scan them
-      # all: one finding on any open branch would fail every PR. A PR scans its own commits
-      # (base..head); a push to master scans master's whole history.
-      - name: gitleaks
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ -n "$BASE_SHA" ]]; then
-            range="$BASE_SHA..$HEAD_SHA"
-          else
-            range="HEAD"
-          fi
-          echo "Scanning $range"
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git /repo --log-opts="$range" --redact --verbose --exit-code 1
-
-  store-texts:
-    needs: changes
-    # Always run (also if `changes` fails), except for a title-only edit that skipped it.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
-    # Store text limits on every PR; on a release PR (branch release/*), also requires the
-    # en-US and es-ES changelogs for the versionCode of VERSION. See RELEASING.md.
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # The iPod installer needs it, and our own runner brings 3.12.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
-
-      - name: Test the release tools
-        run: tools/tests/run.sh
-
-      - name: Check store texts
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-        run: |
-          if [[ "$HEAD_REF" == release/* ]]; then
-            tools/check-store-texts.sh --release
-          else
-            tools/check-store-texts.sh
-          fi
-
   # After the build, over the very APK it made: nothing is compiled twice.
   apk-security:
-    needs: android
-    if: github.actor != 'dependabot[bot]'
-    runs-on: [self-hosted, alforja]
+    needs: check
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -324,6 +213,9 @@ jobs:
         with:
           name: apk-to-scan
           path: build/scan
+
+      - name: gitleaks and osv-scanner
+        run: tools/ci/install-tools.sh gitleaks osv-scanner
 
       - name: Known vulnerabilities in the libraries
         run: tools/security/scan-deps.sh build/scan/dependencies.txt
@@ -341,3 +233,18 @@ jobs:
             build/security/*.txt
           if-no-files-found: ignore
           retention-days: 7
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Every commit of the branch.
+      - name: gitleaks
+        run: |
+          tools/ci/install-tools.sh gitleaks
+          gitleaks git --redact --verbose --no-banner .

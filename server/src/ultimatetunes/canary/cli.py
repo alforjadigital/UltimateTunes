@@ -6,7 +6,7 @@
 api or a database: the catalog checks (ytmusicapi, uncached) and the download check (yt-dlp
 from `/opt/ytdlp`, installed from the image's seed if needed, into `/staging`, deleted
 afterwards). It prints one JSON report per side and exits 0 when everything passed, 1
-otherwise. The manual GitHub job (`nightly.yml`) runs exactly this in the image. The scheduled
+otherwise. Run it by hand in the image. The scheduled
 canary is not this command: it runs inside the api (`canary/web.py`) and the worker
 (`canary/worker.py`) and is recorded in `canary_runs`. With `UT_FAKE_YOUTUBE` both sides use
 the fakes (test stack).

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The streaming-while-downloading state machine (SPEC section 11, 100 % coverage, CLAUDE.md).
+"""The streaming-while-downloading state machine (SPEC section 11, 100 % coverage, our rules).
 
 Pure decisions, no I/O. The service (`service.py`) feeds them the job as the worker last
 reported it (`JobView`, from the job row) and does what they say.

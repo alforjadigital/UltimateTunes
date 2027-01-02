@@ -43,7 +43,7 @@ from ultimatetunes.tagging.ratelimit import wait_for_token
 log = logging.getLogger(__name__)
 
 MUSICBRAINZ_URL = "https://musicbrainz.org/ws/2/recording"
-USER_AGENT = f"UltimateTunes/{__version__} ( https://github.com/qtekfun/UltimateTunes )"
+USER_AGENT = f"UltimateTunes/{__version__} (https://github.com/alforjadigital/ultimatetunes-server)"
 RATE_KEY = "musicbrainz:global"
 ONE_PER_SECOND = Limit(rate_per_s=1.0, burst=1.0)
 SEARCH_LIMIT = 10

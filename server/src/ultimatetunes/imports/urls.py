@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Import URLs: the allowlist of CLAUDE.md (YouTube Music and YouTube playlist URLs only).
+"""Import URLs: the allowlist of our rules (YouTube Music and YouTube playlist URLs only).
 
 The URL is parsed locally and never fetched: only the playlist id leaves this module, and the
 catalog reads that id through ytmusicapi (no request to an arbitrary URL, so no SSRF). Spotify

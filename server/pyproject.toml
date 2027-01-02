@@ -50,10 +50,10 @@ dev = [
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
-# One version for everything: the root VERSION file (CLAUDE.md).
+# One version for everything: the root VERSION file (our rules).
 [tool.hatch.version]
 path = "../VERSION"
-pattern = "^(?P<version>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)\\s*$"
+pattern = "^(?P<version>\\d+\\.\\d+\\.\\d+)\\s*$"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ultimatetunes"]

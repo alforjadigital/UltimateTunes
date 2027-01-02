@@ -5,9 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # UltimateTunes
 
-[![CI](https://github.com/qtekfun/UltimateTunes/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateTunes/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/qtekfun/UltimateTunes?include_prereleases)](https://github.com/qtekfun/UltimateTunes/releases)
+[![CI](https://github.com/alforjadigital/UltimateTunes/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateTunes/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateTunes?sort=semver)](https://github.com/alforjadigital/UltimateTunes/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateTunes/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateTunes"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 Your own music streaming service, on your own hardware. Search for any song and it plays at once; from then on it lives in **your** library, tagged with proper metadata and cover art.
 
@@ -27,13 +32,13 @@ Your own music streaming service, on your own hardware. Search for any song and 
 
 <sub>Screenshots from the app's demo mode: every artist, song and cover is invented.</sub>
 
-Part of the Ultimate family with [UltimateCalendar](https://github.com/qtekfun/UltimateCalendar), [UltimateTasks](https://github.com/qtekfun/UltimateTasks) and [UltimateDeck](https://github.com/qtekfun/UltimateDeck).
+Part of the Ultimate family with UltimateCalendar, UltimateTasks and UltimateDeck (<https://alforjadigital.com>).
 
 > Status: in development. See [SPEC.md](SPEC.md) and [PLAN.md](PLAN.md). For personal use: downloading from YouTube may be against its terms; do not offer this server to others.
 
 ## Self-host it on your homelab
 
-UltimateTunes is meant for one household on hardware you control, reached over your LAN or a private network such as Tailscale; there is no public instance. Nothing is published yet (no images, no releases), so you build it yourself:
+UltimateTunes is meant for one household on hardware you control, reached over your LAN or a private network such as Tailscale; there is no public instance. The image and the installation files are in the public repository [ultimatetunes-server](https://github.com/alforjadigital/ultimatetunes-server), with their own guide. To build it yourself instead:
 
 1. Build the server image: `docker build -f server/Dockerfile -t ghcr.io/alforjadigital/ultimatetunes-server:local .`
 2. Next to a copy of [`server/compose.yaml`](server/compose.yaml), write a `.env` with `UT_VERSION=local`, `UT_MUSIC_PATH=` your music folder and `UT_BIND=127.0.0.1:8044`, and two random secrets, `secrets/worker_token` and `secrets/admin_session_secret` (`openssl rand -hex 32` each). The file's header explains every setting.
@@ -59,7 +64,7 @@ Without a server, a debug build of the app has a demo mode (Connect screen, "Try
 An iPod nano 6th or 7th generation can be synced from your server on Linux, without iTunes. Turn on `UT_IPOD_DERIVE_ENABLED=true` on the server, choose what goes on each iPod in Settings, then install the helper on the computer the iPod is plugged into:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/qtekfun/UltimateTunes/v1.0.0-rc.29/tools/install-ipod.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alforjadigital/ultimatetunes-server/main/tools/install-ipod.sh | sh
 ultimatetunes-ipod scan
 ultimatetunes-ipod sync /run/media/$USER/IPOD --server https://tunes.example --key-file ~/.ut-key          # dry run
 ultimatetunes-ipod sync /run/media/$USER/IPOD --server https://tunes.example --key-file ~/.ut-key --apply  # writes

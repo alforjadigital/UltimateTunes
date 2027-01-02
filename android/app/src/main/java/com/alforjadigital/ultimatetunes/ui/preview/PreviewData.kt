@@ -36,7 +36,7 @@ import com.alforjadigital.ultimatetunes.ui.settings.SettingsUiState
 import java.time.Instant
 
 /**
- * Invented artists, albums and songs for previews and screenshots (CLAUDE.md: never real data).
+ * Invented artists, albums and songs for previews and screenshots (our rules: never real data).
  * No cover URLs: the artwork shows its gradient placeholder.
  */
 internal object PreviewData {

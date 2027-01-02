@@ -52,23 +52,23 @@ One line, no root and no pipx. You need Python 3.13 or newer (any newer one work
 (Fedora: `sudo dnf install ffmpeg-free`; Debian or Ubuntu: `sudo apt install ffmpeg python3-venv`).
 
 ```
-curl -fsSL https://raw.githubusercontent.com/qtekfun/UltimateTunes/v1.0.0-rc.29/tools/install-ipod.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alforjadigital/ultimatetunes-server/main/tools/install-ipod.sh | sh
 ultimatetunes-ipod --help
 ```
 
-The script downloads the helper from that release's page, checks its SHA-256, installs it in its own
+The script downloads the helper of the newest release, checks its SHA-256, installs it in its own
 virtual environment (`~/.local/share/ultimatetunes-ipod-app`) and links `ultimatetunes-ipod` into
 `~/.local/bin` (add it to your `PATH` if the script says so). The check catches a damaged download, not
 a compromised release, so read the script first if you want to (it is short). Options go after `sh -s --`:
 
 ```
-curl -fsSL <the same address> | sh -s -- --version 1.0.0-rc.29   # a given release (default: the newest)
+curl -fsSL <the same address> | sh -s -- --version 1.0.0   # a given release (default: the newest)
 curl -fsSL <the same address> | sh -s -- --uninstall             # remove it; backups are kept
 ```
 
-To update, run it again with the new release's address. Prefer pipx? Every release also has the
+To update, run it again. Prefer pipx? Every release also has the
 file `ultimatetunes_ipod-<version>-py3-none-any.whl` and its `.sha256` on the
-[releases page](https://github.com/qtekfun/UltimateTunes/releases): `pipx install ./ultimatetunes_ipod-*.whl`.
+[releases page](https://github.com/alforjadigital/ultimatetunes-server/releases): `pipx install ./ultimatetunes_ipod-*.whl`.
 The helper has no dependency besides Python.
 
 ## From the browser, with nothing installed

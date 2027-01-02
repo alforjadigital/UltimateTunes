@@ -92,7 +92,7 @@ import org.junit.Test
 
 /**
  * The store and README screenshots (PLAN T23): the app against the debug demo server, so every
- * artist, song and cover is invented (CLAUDE.md). Off by default: `fastlane/screenshots.sh` runs
+ * artist, song and cover is invented (our rules). Off by default: `fastlane/screenshots.sh` runs
  * it (`am instrument -e screenshots true`) and copies the pictures from the app's
  * `files/screenshots/` into `fastlane/` and `docs/images/`.
  *

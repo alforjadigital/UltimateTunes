@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The import URL allowlist (CLAUDE.md security rules: no SSRF, Spotify URLs rejected in v1)."""
+"""The import URL allowlist (our rules security rules: no SSRF, Spotify URLs rejected in v1)."""
 
 import pytest
 

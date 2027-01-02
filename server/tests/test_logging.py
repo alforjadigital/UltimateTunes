@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 UltimateTunes contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Secrets never reach the log output (CLAUDE.md, Security rules)."""
+"""Secrets never reach the log output (our rules, Security rules)."""
 
 import base64
 import io

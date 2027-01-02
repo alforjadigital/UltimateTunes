@@ -14,21 +14,19 @@ import org.junit.jupiter.params.provider.ValueSource
 class VersionCodeTest {
     @ParameterizedTest
     @CsvSource(
-        "1.0.0-rc.1, 1000001",
-        "1.0.0-rc.98, 1000098",
         "1.0.0, 1000099",
         "0.0.0, 99",
         "0.1.2, 10299",
-        "2.3.4-rc.5, 2030405"
+        "2.3.4, 2030499"
     )
     fun `follows the formula of tools-version-code-sh`(version: String, expected: Int) {
         assertEquals(expected, versionCodeOf(version))
     }
 
     @Test
-    fun `a final release sorts after its release candidates and before the next version`() {
-        assertTrue(versionCodeOf("1.0.0-rc.98") < versionCodeOf("1.0.0"))
-        assertTrue(versionCodeOf("1.0.0") < versionCodeOf("1.0.1-rc.1"))
+    fun `a version sorts before the next one`() {
+        assertTrue(versionCodeOf("1.0.0") < versionCodeOf("1.0.1"))
+        assertTrue(versionCodeOf("1.0.99") < versionCodeOf("1.1.0"))
     }
 
     @ParameterizedTest
@@ -38,8 +36,7 @@ class VersionCodeTest {
             "1.0",
             "v1.0.0",
             "1.0.0-beta.1",
-            "1.0.0-rc.0",
-            "1.0.0-rc.99",
+            "1.0.0-rc.1",
             "1.100.0",
             "1.0.100",
             "1.0.0\n",

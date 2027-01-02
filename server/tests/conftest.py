@@ -31,7 +31,7 @@ def settings(tmp_path: Path, migrations_dir: Path) -> Settings:
         music_dir=tmp_path / "music",
         staging_dir=tmp_path / "staging",
         migrations_dir=migrations_dir,
-        # Tests never reach YouTube Music (CLAUDE.md); only the nightly/server canary does.
+        # Tests never reach YouTube Music (our rules); only the nightly/server canary does.
         fake_youtube=True,
     )
 
@@ -69,7 +69,7 @@ def _is_loopback(host: object) -> bool:
 
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Fails any test that opens a connection outside this machine (CLAUDE.md: no real network
+    """Fails any test that opens a connection outside this machine (our rules: no real network
     in tests). Loopback stays allowed (local fake servers); PostgreSQL goes through libpq."""
     real_connect = socket.socket.connect
     real_connect_ex = socket.socket.connect_ex

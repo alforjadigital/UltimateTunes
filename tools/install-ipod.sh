@@ -5,8 +5,8 @@
 # Installs the iPod helper (`ultimatetunes-ipod`) from a release of UltimateTunes. No root, no
 # pipx: it makes its own virtual environment and links the command into ~/.local/bin.
 #
-#   curl -fsSL https://raw.githubusercontent.com/qtekfun/UltimateTunes/v1.0.0-rc.29/tools/install-ipod.sh | sh
-#   ... | sh -s -- --version 1.0.0-rc.29      # a given release (default: the newest one)
+#   curl -fsSL https://raw.githubusercontent.com/alforjadigital/ultimatetunes-server/main/tools/install-ipod.sh | sh
+#   ... | sh -s -- --version 1.0.0            # a given release (default: the newest one)
 #   ... | sh -s -- --uninstall                # remove it (the backups are never touched)
 #
 # The wheel is downloaded from the GitHub release and checked against the SHA-256 published next
@@ -18,7 +18,7 @@
 # a file:// URL works for tests), UT_API_URL (default the GitHub API).
 set -eu
 
-REPO="qtekfun/UltimateTunes"
+REPO="alforjadigital/ultimatetunes-server"
 RELEASES_URL="${UT_RELEASES_URL:-https://github.com/$REPO/releases/download}"
 API_URL="${UT_API_URL:-https://api.github.com/repos/$REPO/releases?per_page=10}"
 BIN_DIR="${UT_IPOD_BIN_DIR:-$HOME/.local/bin}"
@@ -29,11 +29,8 @@ say() { printf '%s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-  say "usage: install-ipod.sh [--version X.Y.Z[-rc.N]] [--uninstall] [--dry-run] [--help]"
+  say "usage: install-ipod.sh [--version X.Y.Z] [--uninstall] [--dry-run] [--help]"
 }
-
-# 1.0.0-rc.25 -> 1.0.0rc25 (the spelling of a Python wheel name).
-pep440() { printf '%s' "$1" | sed 's/-rc\./rc/'; }
 
 fetch() { # url, destination
   if command -v curl >/dev/null 2>&1; then
@@ -86,8 +83,7 @@ uninstall() {
 install() { # version, dry_run
   version="$1"
   dry="$2"
-  pep=$(pep440 "$version")
-  wheel="ultimatetunes_ipod-$pep-py3-none-any.whl"
+  wheel="ultimatetunes_ipod-$version-py3-none-any.whl"
   base="$RELEASES_URL/v$version"
   python=$(find_python) || fail "Python 3.13 or newer is needed (Fedora: dnf install python3; Debian/Ubuntu: apt install python3 python3-venv)"
   say "UltimateTunes iPod helper $version, with $python"
@@ -116,7 +112,7 @@ install() { # version, dry_run
     *) say "note: $BIN_DIR is not in your PATH; add it (export PATH=\"$BIN_DIR:\$PATH\")" ;;
   esac
   command -v ffmpeg >/dev/null 2>&1 || say "note: ffmpeg is not installed; the helper needs it for the covers (dnf install ffmpeg-free / apt install ffmpeg)"
-  say "next: $COMMAND scan    (guide: docs/ipod-guide.md)"
+  say "next: $COMMAND scan    (guide: https://github.com/alforjadigital/ultimatetunes-server/blob/main/docs/ipod-guide.md)"
 }
 
 main() {
@@ -141,7 +137,7 @@ main() {
     version=$(newest_version "$lookup")
     rm -rf "$lookup"
   fi
-  printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$' || fail "not a version: $version"
+  printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || fail "not a version: $version"
   install "$version" "$dry"
 }
 

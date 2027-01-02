@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """LRCLIB client (`GET https://lrclib.net/api/get`, documented at https://lrclib.net/docs).
 
-Only `lrclib.net` is contacted, over HTTPS, without following redirects (CLAUDE.md: allowed
+Only `lrclib.net` is contacted, over HTTPS, without following redirects (our rules: allowed
 hosts). Every request names the app in `User-Agent`, as LRCLIB requires. The caller (the
 service) decides how often to ask; this module turns one lookup into one of:
 
@@ -27,7 +27,7 @@ from ultimatetunes.errors import UpstreamUnavailable
 log = logging.getLogger(__name__)
 
 BASE_URL = "https://lrclib.net"
-USER_AGENT = f"UltimateTunes/{__version__} (https://github.com/qtekfun/UltimateTunes)"
+USER_AGENT = f"UltimateTunes/{__version__} (https://github.com/alforjadigital/ultimatetunes-server)"
 # LRCLIB accepts durations from 1 to 3600 s; outside that range the duration is not sent.
 MAX_DURATION_S = 3600
 # An answer bigger than this is not lyrics.

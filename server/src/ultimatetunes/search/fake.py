@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """`FakeMusicCatalog`: a small invented YouTube Music (artists, albums, songs, a playlist).
 
-Every name and id is made up (CLAUDE.md: no real data in tests or screenshots); ids follow the
+Every name and id is made up (our rules: no real data in tests or screenshots); ids follow the
 formats of contracts/ids.md, and the first album matches the contract examples. Used by tests
 and by the test compose stack (`UT_FAKE_YOUTUBE=true`). `calls` records every call, and
 `fail_with` makes the next calls raise, for error-path tests.
