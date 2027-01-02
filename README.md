@@ -5,7 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # UltimateTunes
 
+[![CI](https://github.com/alforjadigital/UltimateTunes/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateTunes/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateTunes?sort=semver)](https://github.com/alforjadigital/UltimateTunes/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateTunes/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateTunes"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 Your own music streaming service, on your own hardware. Search for any song and it plays at once; from then on it lives in **your** library, tagged with proper metadata and cover art.
 
