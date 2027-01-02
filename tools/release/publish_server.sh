@@ -55,7 +55,8 @@ git clone -q "ssh://git@github.com/$REPO" "$work/repo"
 (cd "$work/repo" && git rm -rq --ignore-unmatch -- "${FILES[@]}")
 git archive HEAD -- "${FILES[@]}" | tar -x -C "$work/repo"
 cd "$work/repo"
-git add -A
+# By force: a .gitignore of that repository must never leave source out.
+git add -A -f
 git --no-pager diff --cached --stat
 [[ "$publish" == true ]] || { echo "Dry run: nothing sent"; exit 0; }
 if git ls-remote --exit-code --tags origin "v$version" > /dev/null; then
